@@ -6,6 +6,7 @@ const ITEMS = [
   { to: '/terminal', icon: 'terminal', label: 'Terminal' },
   { to: '/doc', icon: 'filetype-md', label: 'Documentation' },
   { to: '/scholar', icon: 'mortarboard', label: 'Scholar' },
+  { to: '/dashboard', icon: 'bar-chart-fill', label: 'Dashboard' },
 ];
 
 export default function NavMenu() {

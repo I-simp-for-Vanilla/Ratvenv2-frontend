@@ -9,6 +9,7 @@ import TerminalPage from './pages/TerminalPage';
 import ScholarHomePage from './pages/ScholarHomePage';
 import ScholarResultsPage from './pages/ScholarResultsPage';
 import ScholarArticlePage from './pages/ScholarArticlePage';
+import DashboardPage from './pages/DashboardPage';
 
 export default function App() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="scholar" element={<ScholarHomePage />} />
           <Route path="scholar/results" element={<ScholarResultsPage />} />
           <Route path="scholar/article" element={<ScholarArticlePage />} />
+          <Route path="dashboard" element={<DashboardPage />} />
           <Route path="*" element={<EmptyState icon="compass" title="Page introuvable" text="Cette adresse ne correspond à aucune page de Ratven." />} />
         </Route>
       </Routes>
