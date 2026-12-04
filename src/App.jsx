@@ -6,6 +6,9 @@ import DatabasePage from './pages/DatabasePage';
 import TablePage from './pages/TablePage';
 import SqlPage from './pages/SqlPage';
 import TerminalPage from './pages/TerminalPage';
+import ScholarHomePage from './pages/ScholarHomePage';
+import ScholarResultsPage from './pages/ScholarResultsPage';
+import ScholarArticlePage from './pages/ScholarArticlePage';
 
 export default function App() {
   return (
@@ -20,6 +23,9 @@ export default function App() {
           <Route path="sql" element={<SqlPage />} />
           <Route path="sql/:file" element={<SqlPage />} />
           <Route path="terminal" element={<TerminalPage />} />
+          <Route path="scholar" element={<ScholarHomePage />} />
+          <Route path="scholar/results" element={<ScholarResultsPage />} />
+          <Route path="scholar/article" element={<ScholarArticlePage />} />
           <Route path="*" element={<EmptyState icon="compass" title="Page introuvable" text="Cette adresse ne correspond à aucune page de Ratven." />} />
         </Route>
       </Routes>

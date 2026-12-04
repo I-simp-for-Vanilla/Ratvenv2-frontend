@@ -5,6 +5,7 @@ const ITEMS = [
   { to: '/sql', icon: 'file-earmark-code', label: 'Fichiers SQL' },
   { to: '/terminal', icon: 'terminal', label: 'Terminal' },
   { to: '/doc', icon: 'filetype-md', label: 'Documentation' },
+  { to: '/scholar', icon: 'mortarboard', label: 'Scholar' },
 ];
 
 export default function NavMenu() {

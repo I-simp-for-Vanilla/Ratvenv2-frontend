@@ -8,6 +8,7 @@ import 'bootstrap-icons/font/bootstrap-icons.css';
 import './styles/theme.css';
 import './styles/layout.css';
 import './styles/data.css';
+import './styles/scholar.css';
 import App from './App.jsx';
 
 createRoot(document.getElementById('root')).render(<App />);
