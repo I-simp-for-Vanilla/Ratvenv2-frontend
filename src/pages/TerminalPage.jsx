@@ -6,7 +6,7 @@ export default function TerminalPage() {
   return (
     <div className="page-fill" style={{ paddingBottom: 24 }}>
       <PageHeader icon="terminal" title="Terminal" />
-      <div className="term-page"><Terminal /></div>
+      <div className="term-page"><Terminal autoFocus /></div>
     </div>
   );
 }

@@ -30,7 +30,7 @@ export default function TerminalDock({ onCommand }) {
         <span><i className="bi bi-terminal" style={{ marginRight: 8 }} />Terminal</span>
         <IconButton icon="chevron-down" label="Masquer le terminal" onClick={() => setDockOpen(false)} />
       </div>
-      <Terminal onCommand={onCommand} />
+      <Terminal />
     </section>
   );
 }
