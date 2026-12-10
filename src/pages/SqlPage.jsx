@@ -7,6 +7,9 @@ import useFetch from '../hooks/useFetch';
 import { useRef } from 'react';
 import { COLUMNS, CONNECTORS, ROWS, SQL_FILES } from '../mock';
 
+import CreateSqlFileModal from '../components/sql/CreateSqlFileModal';
+import useCreateSqlFile from '../hooks/useCreateSqlFile';
+
 const DEFAULT_SQL = "SELECT *\nFROM clients\nWHERE statut = 'actif'\nLIMIT 100;";
 
 const API = 'http://127.0.0.1:8000';
@@ -23,6 +26,9 @@ export default function SqlPage() {
   const { data, error: loadError } = useFetch(file ? fileUrl(file) : null);
   const { execute: put, loading: saving } = useFetch(null, { method: 'PUT' });
   const { execute: run, loading: running, error: runError } = useFetch(`${API}/sql/execute`, { method: 'POST' });
+
+  const [saveAs, setSaveAs] = useState(false);
+  const createFile = useCreateSqlFile();
 
   const ready = !file || data?.name === file; // évite d'afficher l'ancien fichier pendant le chargement
   useEffect(() => {
@@ -66,7 +72,7 @@ export default function SqlPage() {
       <SqlEditorForm title={file ?? 'Nouvelle requête'} dirty={dirty} saving={saving}
         value={sql} onChange={setSql} onSave={file ? save : undefined}
         connectors={CONNECTORS} connectorId={connectorId} onConnectorChange={setConnectorId}
-        running={running} onSubmit={execute} />
+        running={running} onSubmit={execute} onSaveAs={!file ? () => setSaveAs(true) : undefined} />
 
       <div className="sql-result">
         {runError && <EmptyState icon="exclamation-triangle" title="Exécution impossible" text={runError.message} />}
@@ -87,6 +93,8 @@ export default function SqlPage() {
         )}
         {!results && !runError && <EmptyState icon="play-circle" title="Aucun résultat" text="Exécutez la requête (Ctrl + Entrée) pour afficher ses résultats ici." />}
       </div>
+      <CreateSqlFileModal open={saveAs} onClose={() => setSaveAs(false)} title="Enregistrer la requête" submitLabel="Enregistrer"
+        onCreate={(name) => createFile(name, sql)} />
     </div>
   );
 }
