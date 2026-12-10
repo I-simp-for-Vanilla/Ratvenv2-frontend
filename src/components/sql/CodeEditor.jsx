@@ -16,7 +16,7 @@ function highlight(src) {
 }
 
 /** Éditeur contrôlé avec coloration SQL, numéros de ligne et Tab = 2 espaces. */
-export default function CodeEditor({ value, onChange, onRun, ...props }) {
+export default function CodeEditor({ value, onChange, onSave, onRun, ...props }) {
   const lines = value.split('\n').length;
   const gutter = useMemo(() => Array.from({ length: lines }, (_, i) => i + 1).join('\n'), [lines]);
   const nodes = useMemo(() => highlight(value), [value]);
@@ -30,7 +30,7 @@ export default function CodeEditor({ value, onChange, onRun, ...props }) {
     } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
       onRun?.();
-    }
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); onSave?.(); }
   };
 
   return (

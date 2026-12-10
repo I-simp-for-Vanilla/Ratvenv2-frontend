@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router';
+import { NavLink, useLocation } from 'react-router';
+import { useScholarEntryPath } from '../../lib/scholarStore';
 
 const ITEMS = [
   { to: '/data', icon: 'database', label: 'Données' },
@@ -10,14 +11,19 @@ const ITEMS = [
 ];
 
 export default function NavMenu() {
+  const { pathname } = useLocation();
+  const scholarPath = useScholarEntryPath(); // dernière page Scholar visitée (ou /scholar)
   return (
     <nav className="side nav" aria-label="Navigation principale">
       <div className="side-inner">
-        {ITEMS.map((i) => (
-          <NavLink key={i.to} to={i.to} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-            <i className={`bi bi-${i.icon}`} aria-hidden="true" /><span>{i.label}</span>
-          </NavLink>
-        ))}
+        {ITEMS.map((i) => {
+          const active = pathname === i.to || pathname.startsWith(`${i.to}/`);
+          return (
+            <NavLink key={i.to} to={i.restore ? scholarPath : i.to} className={`nav-link${active ? ' active' : ''}`}>
+              <i className={`bi bi-${i.icon}`} aria-hidden="true" /><span>{i.label}</span>
+            </NavLink>
+          );
+        })}
       </div>
     </nav>
   );

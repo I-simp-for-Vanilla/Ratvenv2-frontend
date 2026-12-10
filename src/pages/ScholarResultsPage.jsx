@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router';
-import useFetch from '../hooks/useFetch';
+import { DEFAULT_FILTERS, PAGE_SIZE, activeFilterCount, buildApiUrl, extractInfo, extractResults, readParams, toSearchParams } from '../lib/scholar';
+import { addHistory, timeAgo, useScholarSearch } from '../lib/scholarStore';
 import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import Notice from '../components/ui/Notice';
@@ -9,20 +10,21 @@ import ScholarFilters from '../components/scholar/ScholarFilters';
 import ScholarSearchForm from '../components/scholar/ScholarSearchForm';
 import ScholarResultCard from '../components/scholar/ScholarResultCard';
 import ResultSkeleton from '../components/scholar/ResultSkeleton';
-import { DEFAULT_FILTERS, PAGE_SIZE, activeFilterCount, buildApiUrl, extractInfo, extractResults, readParams, toSearchParams } from '../lib/scholar';
 
 /** Étape 2 : résultats. Toute la recherche vit dans l'URL (bouton Retour du navigateur compris). */
 export default function ScholarResultsPage() {
   const [sp, setSp] = useSearchParams();
   const { q, filters, start } = readParams(sp);
   const searching = Boolean(q.trim() || filters.cites || filters.cluster);
-  const { data, loading, error, reload } = useFetch(searching ? buildApiUrl(sp) : null);
+  const { results, total, time, loading, error, reload, cachedAt } = useScholarSearch(searching ? buildApiUrl(sp) : null);
+
+  useEffect(() => {
+    if (q.trim() && start === 0 && !loading && !error && results.length > 0) addHistory(q, filters);
+  }, [sp.toString(), loading, error, results.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { document.querySelector('.main')?.scrollTo({ top: 0 }); }, [sp.toString()]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!searching) return <Navigate to="/scholar" replace />;
 
-  const results = extractResults(data);
-  const { total, time } = extractInfo(data);
   const go = (nextQ, nextFilters, nextStart = 0) => setSp(toSearchParams(nextQ, nextFilters, nextStart));
   const page = Math.floor(start / PAGE_SIZE) + 1;
   const totalPages = total ? Math.min(Math.ceil(total / PAGE_SIZE), 100) : undefined; // Scholar plafonne à 1000 résultats
@@ -46,6 +48,12 @@ export default function ScholarResultsPage() {
         </aside>
 
         <section className="scholar-results" aria-live="polite">
+        {!loading && !error && cachedAt && Date.now() - cachedAt > 60000 && (
+          <Notice icon="clock-history" action={<Button variant="ghost" icon="arrow-clockwise" onClick={reload}>Actualiser</Button>}>
+            Résultats enregistrés {timeAgo(cachedAt)}
+          </Notice>
+        )}
+
           {filters.cites && <Notice icon="quote" action={removeLink('cites')}>Articles qui citent un même article</Notice>}
           {filters.cluster && <Notice icon="files" action={removeLink('cluster')}>Toutes les versions d’un même article</Notice>}
           {!loading && !error && total > 0 && <div className="scholar-info">Environ {Number(total).toLocaleString('fr-FR')} résultats{time ? ` (${time} s)` : ''}</div>}

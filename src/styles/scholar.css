@@ -79,3 +79,18 @@
   .rcard { grid-template-columns: 1fr; }
   .rcard .rcard-res { grid-column: 1; grid-row: auto; max-width: none; }
 }
+
+/* ===== Historique des recherches ===== */
+.shist { width: 100%; margin-top: 16px; text-align: left; }
+.shist-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.shist-head h2 { font-size: 13px; font-weight: 500; color: var(--text-faint); }
+.shist ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.shist-item { display: flex; align-items: center; border-radius: 8px; }
+.shist-item:hover { background: var(--bg-hover); }
+.shist-item a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 8px 10px; color: var(--text-dim); }
+.shist-item a i { color: var(--violet-hi); }
+.shist-q { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.shist-item small { color: var(--text-faint); white-space: nowrap; }
+.shist-item .btn-icon { opacity: 0; transition: opacity .15s; }
+.shist-item:hover .btn-icon, .shist-item .btn-icon:focus-visible { opacity: 1; }
+@media (hover: none) { .shist-item .btn-icon { opacity: 1; } }

@@ -46,7 +46,7 @@ export const DATABASES = [
 ];
 
 export const CONNECTORS = [
-  { id: 1, name: 'Local', host: 'localhost:3306', ok: true },
+  { id: 0, name: 'Local', host: 'localhost:3306', ok: true },
   { id: 2, name: 'Production', host: 'db.ratven.io:3306', ok: true },
   { id: 3, name: 'Recette', host: 'recette.ratven.io:3306', ok: false },
 ];

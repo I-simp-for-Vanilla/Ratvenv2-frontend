@@ -10,4 +10,5 @@ npm run dev
 ## To Do
 
 - Pouvoir renommer une table depuis le frontend
-- Pouvoir executer des requêtes sql depuis le frontend
+- pouvoir créer des dossiers dans lesquels sont présents les fichiers sql
+- Pouvoir créer un fichier sans passer par le terminal
