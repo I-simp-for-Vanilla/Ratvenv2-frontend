@@ -72,12 +72,12 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 900px) {
-  .scholar-layout { grid-template-columns: 1fr; }
-  .scholar-side { position: static; }
-  .scholar-bar { flex-direction: column; gap: 8px; }
-  .scholar-bar .sform { max-width: none; }
-  .rcard { grid-template-columns: 1fr; }
-  .rcard .rcard-res { grid-column: 1; grid-row: auto; max-width: none; }
+    .scholar-layout { grid-template-columns: 1fr; }
+    .scholar-side { position: static; }
+    .scholar-bar { flex-direction: column; gap: 8px; }
+    .scholar-bar .sform { max-width: none; }
+    .rcard { grid-template-columns: 1fr; }
+    .rcard .rcard-res { grid-column: 1; grid-row: auto; max-width: none; }
 }
 
 /* ===== Historique des recherches ===== */

@@ -1,24 +1,24 @@
 /* ===== Jetons de design : noir + violet, sombre par défaut ===== */
 :root {
-  --bg: #09090b; --bg-raised: #101014; --bg-elev: #16161c; --bg-hover: #1e1e28;
-  --line: #25252f; --line-strong: #34344a;
-  --text: #ecebf4; --text-dim: #a09fb4; --text-faint: #6c6b80;
-  --violet: #8b5cf6; --violet-hi: #a78bfa; --violet-lo: #5b3bb5; --violet-bg: rgba(139, 92, 246, .12);
-  --ok: #34d399; --warn: #fbbf24; --danger: #f87171;
-  --glow: 0 0 0 1px rgba(139, 92, 246, .4), 0 0 22px rgba(139, 92, 246, .2);
-  --shadow: 0 10px 30px rgba(0, 0, 0, .55);
-  --radius: 8px; --header-h: 56px;
-  --font: 'IBM Plex Sans', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
-  color-scheme: dark;
+    --bg: #09090b; --bg-raised: #101014; --bg-elev: #16161c; --bg-hover: #1e1e28;
+    --line: #25252f; --line-strong: #34344a;
+    --text: #ecebf4; --text-dim: #a09fb4; --text-faint: #6c6b80;
+    --violet: #8b5cf6; --violet-hi: #a78bfa; --violet-lo: #5b3bb5; --violet-bg: rgba(139, 92, 246, .12);
+    --ok: #34d399; --warn: #fbbf24; --danger: #f87171;
+    --glow: 0 0 0 1px rgba(139, 92, 246, .4), 0 0 22px rgba(139, 92, 246, .2);
+    --shadow: 0 10px 30px rgba(0, 0, 0, .55);
+    --radius: 8px; --header-h: 56px;
+    --font: 'IBM Plex Sans', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+    color-scheme: dark;
 }
 [data-theme='light'] {
-  --bg: #f6f5fa; --bg-raised: #fff; --bg-elev: #f0eef7; --bg-hover: #e9e6f4;
-  --line: #e0dcee; --line-strong: #cbc5e0;
-  --text: #17151f; --text-dim: #55516a; --text-faint: #8a859e;
-  --violet: #7c3aed; --violet-hi: #6d28d9; --violet-bg: rgba(124, 58, 237, .09);
-  --shadow: 0 10px 30px rgba(40, 20, 90, .14);
-  --glow: 0 0 0 1px rgba(124, 58, 237, .35), 0 0 18px rgba(124, 58, 237, .14);
-  color-scheme: light;
+    --bg: #f6f5fa; --bg-raised: #fff; --bg-elev: #f0eef7; --bg-hover: #e9e6f4;
+    --line: #e0dcee; --line-strong: #cbc5e0;
+    --text: #17151f; --text-dim: #55516a; --text-faint: #8a859e;
+    --violet: #7c3aed; --violet-hi: #6d28d9; --violet-bg: rgba(124, 58, 237, .09);
+    --shadow: 0 10px 30px rgba(40, 20, 90, .14);
+    --glow: 0 0 0 1px rgba(124, 58, 237, .35), 0 0 18px rgba(124, 58, 237, .14);
+    color-scheme: light;
 }
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }

@@ -10,27 +10,30 @@ import ScholarHomePage from './pages/ScholarHomePage';
 import ScholarResultsPage from './pages/ScholarResultsPage';
 import ScholarArticlePage from './pages/ScholarArticlePage';
 import DashboardPage from './pages/DashboardPage';
+import AssistantPage from './pages/AssistantPage';
 
 export default function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/auth" element={<AuthPage />} />
-        <Route element={<Shell />}>
-          <Route index element={<Navigate to="/data" replace />} />
-          <Route path="data" element={<EmptyState icon="database" title="Choisissez une base" text="Sélectionnez une base de données dans le panneau de gauche pour voir ses tables." />} />
-          <Route path="data/:db" element={<DatabasePage />} />
-          <Route path="data/:db/:table" element={<TablePage />} />
-          <Route path="sql" element={<SqlPage />} />
-          <Route path="sql/:file" element={<SqlPage />} />
-          <Route path="terminal" element={<TerminalPage />} />
-          <Route path="scholar" element={<ScholarHomePage />} />
-          <Route path="scholar/results" element={<ScholarResultsPage />} />
-          <Route path="scholar/article" element={<ScholarArticlePage />} />
-          <Route path="dashboard" element={<DashboardPage />} />
-          <Route path="*" element={<EmptyState icon="compass" title="Page introuvable" text="Cette adresse ne correspond à aucune page de Ratven." />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
-  );
+    return (
+        <BrowserRouter>
+            <Routes>
+                <Route path="/auth" element={<AuthPage />} />
+                <Route element={<Shell />}>
+                    <Route index element={<Navigate to="/data" replace />} />
+                    <Route path="data" element={<EmptyState icon="database" title="Choisissez une base" text="Sélectionnez une base de données dans le panneau de gauche pour voir ses tables." />} />
+                    <Route path="data/:db" element={<DatabasePage />} />
+                    <Route path="data/:db/:table" element={<TablePage />} />
+                    <Route path="sql" element={<SqlPage />} />
+                    <Route path="sql/:file" element={<SqlPage />} />
+                    <Route path="terminal" element={<TerminalPage />} />
+                    <Route path="scholar" element={<ScholarHomePage />} />
+                    <Route path="scholar/results" element={<ScholarResultsPage />} />
+                    <Route path="scholar/article" element={<ScholarArticlePage />} />
+                    <Route path="dashboard" element={<DashboardPage />} />
+                    <Route path="assistant" element={<AssistantPage />} />
+                    <Route path="assistant/:id" element={<AssistantPage />} />
+                    <Route path="*" element={<EmptyState icon="compass" title="Page introuvable" text="Cette adresse ne correspond à aucune page de Ratven." />} />
+                </Route>
+            </Routes>
+        </BrowserRouter>
+    );
 }

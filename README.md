@@ -11,4 +11,5 @@ npm run dev
 
 - Pouvoir renommer une table depuis le frontend
 - pouvoir créer des dossiers dans lesquels sont présents les fichiers sql
-- Pouvoir créer un fichier sans passer par le terminal
+- pouvoir gérer des vues
+- pouvoir exporter les fichiers sql et les tables sql
