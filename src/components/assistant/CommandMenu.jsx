@@ -17,7 +17,7 @@ export default function CommandMenu({ title, items, active, onSelect, onHover, e
                         {head && <div className="ai-menu-group">{head}</div>}
                         <button type="button" role="option" aria-selected={i === active} className="ai-menu-item"
                             onMouseDown={(e) => { e.preventDefault(); onSelect(it); }} onMouseEnter={() => onHover(i)}>
-                            <i className={`bi bi-${it.icon}`} aria-hidden="true" />
+                            <i className={`bi bi-${it.icon}`} style={it.color ? { color: it.color } : undefined} aria-hidden="true" />
                             <span><b>{it.label}</b>{it.description && <small>{it.description}</small>}</span>
                         </button>
                     </Fragment>

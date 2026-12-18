@@ -35,7 +35,7 @@ function CodeBlock({ lang, code }) {
     );
 }
 
-const components = {
+export const components = {
     a: (p) => <a {...p} target="_blank" rel="noopener noreferrer" />,
     table: ({ children }) => <div className="md-table"><table>{children}</table></div>,
     pre: ({ children }) => children, // CodeBlock fournit son propre <pre>

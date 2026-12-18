@@ -6,7 +6,7 @@ const ITEMS = [
     { to: '/sql', icon: 'file-earmark-code', label: 'Fichiers SQL' },
     { to: '/terminal', icon: 'terminal', label: 'Terminal' },
     { to: '/assistant', icon: 'stars', label: 'Assistant' },
-    { to: '/doc', icon: 'filetype-md', label: 'Documentation' },
+    { to: '/notes', icon: 'filetype-md', label: 'Notion' },
     { to: '/scholar', icon: 'mortarboard', label: 'Scholar' },
     { to: '/dashboard', icon: 'bar-chart-fill', label: 'Dashboard' },
 ];
