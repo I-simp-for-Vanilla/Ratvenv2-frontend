@@ -80,3 +80,12 @@
 .bib-text { overflow-wrap: anywhere; }
 .cite { padding: 0 1px; font-size: .85em; vertical-align: super; line-height: 0; text-decoration: none !important; font-weight: 500; }
 .cite-missing { color: var(--warn); cursor: help; }
+
+/* ---- LaTeX (KaTeX) ---- */
+.tex { padding: 14px 16px; text-align: center; overflow-x: auto; font-size: 1.1em; }
+.tex .katex-display { margin: 0; }
+.tex-load code { color: var(--text-faint); font-size: .85em; }
+.tex-empty { color: var(--text-faint); font-size: .9em; }
+.tex-inline .katex { font-size: 1.05em; }
+.tex-bad { color: var(--danger); }
+.md .katex { color: var(--text); }

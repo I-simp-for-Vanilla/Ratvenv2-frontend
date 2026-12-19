@@ -60,6 +60,11 @@ export const BLOCKS = [
   { id: 'biblio', group: 'Données', label: 'Bibliographie', description: 'Liste de références numérotée', icon: 'journal-bookmark', keywords: 'references sources citations livres articles', gap: true, ...at('```biblio\n[vaswani2017] Vaswani, A. et al. (2017). Attention is all you need. NeurIPS. https://arxiv.org/abs/1706.03762\n```', 'vaswani2017') },
   { id: 'cite', group: 'Données', inline: true, label: 'Citation [n]', description: ':cite[clé]', icon: 'quote', keywords: 'reference renvoi bibliographie', ...wrap(':cite[', 'clé', ']') },
 
+  { id: 'latex', group: 'Maths', label: 'Formule LaTeX', description: 'Bloc centré (KaTeX)', icon: 'calculator', keywords: 'latex math maths equation formule katex tex', gap: true, ...at('```latex\n\\int_0^1 x^2\\,dx = \\frac{1}{3}\n```', '\\int_0^1 x^2\\,dx = \\frac{1}{3}') },
+  { id: 'latex-inline', group: 'Maths', inline: true, label: 'Formule en ligne', description: ':math[x^2]', icon: 'superscript', keywords: 'latex math maths formule inline', ...wrap(':math[', 'x^2 + y^2', ']') },
+  { id: 'latex-matrix', group: 'Maths', label: 'Formule · Matrice', description: 'Matrice 2×2', icon: 'grid-3x3', keywords: 'latex math matrice', gap: true, ...at('```latex\nA = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}\n```', 'A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}') },
+  { id: 'latex-sum', group: 'Maths', label: 'Formule · Somme', description: 'Somme et moyenne', icon: 'plus-slash-minus', keywords: 'latex math somme sigma moyenne', gap: true, ...at('```latex\n\\bar{x} = \\frac{1}{n} \\sum_{i=1}^{n} x_i\n```', '\\bar{x} = \\frac{1}{n} \\sum_{i=1}^{n} x_i') },
+
   { id: 'video', group: 'Médias', label: 'Vidéo', description: 'YouTube, Vimeo ou fichier .mp4', icon: 'play-btn', keywords: 'video youtube vimeo mp4', gap: true, ...wrap('::video{src="', 'URL', '"}') },
   { id: 'image', group: 'Médias', inline: true, label: 'Image', description: '![description](adresse)', icon: 'image', keywords: 'photo', ...wrap('![description](', 'URL', ')') },
 ];

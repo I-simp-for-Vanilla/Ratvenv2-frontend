@@ -5,6 +5,7 @@ import { components as base } from '../assistant/Markdown';
 import Chart from './blocks/Chart';
 import Biblio, { CiteRef } from './blocks/Biblio';
 import Toc from './blocks/Toc';
+import { MathBlock, MathInline } from './blocks/Math';
 import TableSchema from './blocks/TableSchema';
 import { DocContext, analyseDoc, slug, plainInline } from '../../lib/noteDoc';
 import { Children, useContext, useMemo } from 'react';
@@ -19,6 +20,9 @@ const textOf = (n) => (n.type === 'text' || n.type === 'inlineCode' ? n.value : 
  * Une balise « :mot » inconnue (ex. « Note:important ») est restituée telle quelle.
  */
 function remarkNotes() {
+  let src = '';
+  // texte brut d'une balise « :math[…] » : le markdown aurait retiré les « \\ » et « \{ » du LaTeX
+  const rawMath = (c) => /^:math\[([\s\S]*)\]$/.exec(src.slice(c.position?.start?.offset ?? 0, c.position?.end?.offset ?? 0))?.[1] ?? textOf(c);
   const walk = (node) => {
     const kids = node.children;
     if (!kids) return;
@@ -38,6 +42,7 @@ function remarkNotes() {
       if (c.type === 'textDirective') {
         if (COLORS.includes(c.name) && c.children.length) c.data = { hName: 'span', hProperties: { className: ['c', `c-${c.name}`] } };
         else if (c.name === 'mark' && c.children.length) c.data = { hName: 'mark' };
+        else if (c.name === 'math' && c.children.length) { c.data = { hName: 'math-inline', hProperties: { tex: rawMath(c) } }; c.children = []; }
         else if (c.name === 'cite' && c.children.length) { c.data = { hName: 'cite-ref', hProperties: { refid: textOf(c).trim() } }; c.children = []; }
         else {
           const back = c.children.length
@@ -65,7 +70,7 @@ function remarkNotes() {
       walk(kids[i]);
     }
   };
-  return (tree) => walk(tree);
+  return (tree, file) => { src = String(file?.value ?? ''); walk(tree); };
 }
 
 const KINDS = {
@@ -122,14 +127,16 @@ const components = {
   h1: heading('h1'), h2: heading('h2'), h3: heading('h3'), h4: heading('h4'),
   code(props) {
     const lang = /language-([\w-]+)/.exec(props.className ?? '')?.[1]?.toLowerCase();
-    const text = String(props.children).replace(/\n$/, '');
+    const text = props.children == null ? '' : String(props.children).replace(/\n$/, ''); // bloc vide : children est undefined
     if (lang === 'chart') return <Chart source={text} />;
+    if (lang === 'latex' || lang === 'math' || lang === 'tex') return <MathBlock source={text} />;
     if (lang === 'biblio' || lang === 'bibliographie') return <Biblio source={text} />;
     return base.code(props);
   },
   'note-toc': ({ depth }) => <Toc depth={depth} />,
   'table-schema': ({ db, table, limit }) => <TableSchema db={db} table={table} limit={limit} />,
   'cite-ref': ({ refid }) => <CiteRef refid={refid} />,
+  'math-inline': ({ tex }) => <MathInline tex={tex} />,
   div: ({ node, className, children, ...rest }) => (/\bcallout\b/.test(className ?? '')
     ? <Callout className={className}>{children}</Callout>
     : <div className={className} {...rest}>{children}</div>),
