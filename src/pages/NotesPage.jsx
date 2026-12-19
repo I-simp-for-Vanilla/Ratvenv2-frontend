@@ -3,6 +3,7 @@ import { useParams } from 'react-router';
 import NoteEditor, { SourceEditor } from '../components/notes/NoteEditor';
 import NoteViewer from '../components/notes/NoteViewer';
 import EntryModal from '../components/files/EntryModal';
+import ExportMenu from '../components/notes/ExportMenu';
 import EmptyState from '../components/ui/EmptyState';
 import Button from '../components/ui/Button';
 import { displayName, readNote, saveNote, useCreateNote, useNotes } from '../lib/notes';
@@ -90,6 +91,7 @@ export default function NotesPage() {
         <i className="bi bi-file-earmark-text" style={{ color: 'var(--violet-hi)' }} aria-hidden="true" />
         <h1 className="nt-name">{displayName(name)}</h1>
         <span className="nt-state" style={error ? { color: 'var(--danger)' } : undefined}>{state}</span>
+        <ExportMenu name={ready ? name : null} text={doc.text} />
         <div className="segmented" role="tablist" aria-label="Affichage">
           {MODES.map((m) => <button key={m.id} role="tab" type="button" aria-selected={mode === m.id} onClick={() => pickMode(m.id)}>{m.label}</button>)}
         </div>

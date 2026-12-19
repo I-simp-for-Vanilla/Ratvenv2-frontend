@@ -22,7 +22,9 @@
         "react-router": "^7.1.0",
         "recharts": "^3.11.3",
         "remark-directive": "^4.0.0",
-        "remark-gfm": "^4.0.1"
+        "remark-gfm": "^4.0.1",
+        "remark-parse": "^11.0.0",
+        "unified": "^11.0.5"
     },
     "devDependencies": {
         "@vitejs/plugin-react": "^4.3.4",
