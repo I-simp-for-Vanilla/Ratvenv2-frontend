@@ -1,0 +1,16 @@
+LaTeX dans les réponses du LLM
+==============================
+
+1. Installer la dépendance :   npm install remark-math
+2. Copier les fichiers du zip en conservant les dossiers (remplace Markdown.jsx, Math.jsx, assistant.css).
+   assistant.css : si vous l'avez modifié, ne copiez que le bloc "LaTeX dans les réponses" (fin du fichier).
+
+Ce qui est rendu
+- $x^2$, \(x^2\)           formule dans la phrase
+- $$ ... $$, \[ ... \]      formule centrée
+- ```latex / ```tex / ```math
+    formule seule  -> rendue, avec bascule Formule | Code
+    document ou fragment (\documentclass, \section, \begin{itemize}...) -> code coloré
+    \documentclass présent -> bouton « Ouvrir dans Overleaf »
+- Les prix ("5 $ et 6 $"), le code et les blocs ``` ne sont pas touchés.
+- Pendant l'écriture de la réponse, une formule incomplète s'affiche en texte (pas de message d'erreur).

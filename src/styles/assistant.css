@@ -110,6 +110,11 @@
 .orb.is-thinking .core { animation-duration: 1.2s; }
 .orb.is-streaming .r2 { animation-duration: 10s; } .orb.is-streaming .r3 { animation-duration: 5s; }
 .orb.is-streaming .core { animation: ai-speak .42s ease-in-out infinite alternate; }
+.orb-lite { position: relative; display: inline-block; width: var(--s); height: var(--s); border-radius: 50%; background: conic-gradient(from 0deg, #8b5cf6, #e9d5ff, #4c1d95, #8b5cf6); box-shadow: 0 0 28px -4px rgba(139, 92, 246, .6); animation: ai-spin 10s linear infinite; }
+.orb-lite::before { content: ''; position: absolute; inset: 8%; border-radius: 50%; background: var(--bg); }
+.orb-lite i { position: absolute; inset: 32%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f5f3ff, #8b5cf6 60%, transparent 72%); animation: ai-breathe 4s ease-in-out infinite; }
+.orb-lite.is-thinking { animation-duration: 1.8s; }
+.orb-lite.is-streaming i { animation: ai-speak .5s ease-in-out infinite alternate; }
 
 /* Décor de fond (commun) */
 .ai-backdrop { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
@@ -168,14 +173,25 @@
 @media (max-width: 720px) { .ai-hints { display: none; } .ai-top .segmented { width: 130px; } .ai-bubble { max-width: 92%; } }
 @media (prefers-reduced-motion: reduce) { .ai *, .ai *::before, .ai *::after { animation: none !important; transition: none !important; } }
 
-.conv-search { margin-bottom: 6px; }
-.conv-group { padding: 12px 10px 4px; font-size: 11.5px; color: var(--text-faint); }
-.conv-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.conv-actions { display: none; flex: none; padding-right: 2px; }
-.conv-row:hover .conv-actions, .conv-row:focus-within .conv-actions { display: flex; }
-.conv-actions .btn-icon { width: 26px; height: 26px; font-size: 13px; }
-.conv-row.editing { padding: 2px 0; }
-.conv-row.editing .input { height: 30px; }
-@media (hover: none) { .conv-actions { display: flex; } }
-/* Sur la page Assistant, la languette de la sidenav passe à mi-hauteur pour ne plus masquer l'indicateur d'état */
-.shell:has(.ai) .edge-toggle { top: 50%; margin-top: -18px; }
+/* ── LaTeX dans les réponses ── */
+.md-code-tools { display: inline-flex; align-items: center; gap: 4px; }
+.seg-mini { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); }
+.seg-mini button { padding: 2px 9px; border: 0; border-radius: 5px; background: none; color: var(--text-faint); font: 11px var(--font); cursor: pointer; }
+.seg-mini button:hover { color: var(--text); }
+.seg-mini button.on { background: var(--violet-bg); color: var(--violet-hi); }
+.md-latex > .blk-card { margin: 0; border: 0; border-radius: 0; background: none; }
+.md-latex .tex { padding: 18px 16px; }
+.md > .blk-card, .md p .tex-inline { margin: .8em 0; }
+.md p .tex-inline { margin: 0; font-size: 20px; }
+.md p:has(>.tex-inline) { display: flex; align-items: center; justify-content: center; }
+.tex-src { margin: 0; padding: 12px 14px; font: 13px/1.6 var(--mono); color: var(--text-dim); text-align: left; white-space: pre-wrap; }
+.md .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+
+/* ── Liste des conversations : renommer / supprimer seulement au survol ── */
+.conv-row { position: relative; }
+.conv-actions { position: absolute; top: 0; right: 2px; bottom: 0; display: flex; align-items: center; gap: 1px; padding-left: 18px; opacity: 0; pointer-events: none; transition: opacity .12s;
+  background: linear-gradient(to right, transparent, var(--bg-hover) 18px); border-radius: 0 6px 6px 0; }
+.conv-row.active .conv-actions { background: linear-gradient(to right, transparent, var(--violet-bg) 18px); }
+.conv-actions .btn-icon { width: 24px; height: 24px; font-size: 13px; }
+.conv-row:hover .conv-actions, .conv-row:focus-within .conv-actions { opacity: 1; pointer-events: auto; }
+@media (hover: none) { .conv-actions { opacity: 1; pointer-events: auto; background: none; position: static; padding-left: 0; } }

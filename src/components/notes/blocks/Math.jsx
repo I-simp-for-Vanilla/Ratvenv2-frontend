@@ -19,9 +19,10 @@ function useTex(tex, display) {
 }
 
 /** Bloc ```latex (ou ```math, ```tex) : formule centrée. */
-export function MathBlock({ source }) {
+export function MathBlock({ source, quiet = false }) {
   const out = useTex(source, true);
   if (!source.trim()) return <div className="blk-card tex tex-empty"><i className="bi bi-calculator" aria-hidden="true" /> Écrivez une formule LaTeX, ex. <code>E = mc^2</code></div>;
+  if (out?.error && quiet) return <pre className="blk-card tex tex-src"><code>{source}</code></pre>; // réponse en cours d'écriture
   if (out?.error) {
     return (
       <div className="blk-card blk-error" role="alert"><i className="bi bi-exclamation-triangle" aria-hidden="true" />
