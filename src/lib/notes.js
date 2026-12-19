@@ -1,52 +1,21 @@
-import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { baseName, createFilesApi, enc, stripExt, useFileList } from './fileTree';
 
-const API = 'http://127.0.0.1:8000';
-const NOTES_CHANGED = 'notes-changed';
+export const notesApi = createFilesApi('/notes');
+export const noteUrl = (path) => `/notes/${enc(path)}`;
+export const displayName = (path) => stripExt(baseName(path), '.md');
+export const noteTemplate = (path) => `# ${displayName(path)}\n\n`;
 
-async function request(path, { method = 'GET', body } = {}) {
-  const res = await fetch(`${API}/notes${path}`, {
-    method, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined,
-  });
-  if (!res.ok) {
-    let message = `HTTP ${res.status}`;
-    try { const d = (await res.json()).detail; if (typeof d === 'string') message = d; } catch {}
-    throw new Error(message);
-  }
-  return res.status === 204 ? null : res.json();
-}
+export const readNote = notesApi.read;
+export const saveNote = notesApi.save;
+export const useNotes = () => useFileList(notesApi);
 
-const enc = encodeURIComponent;
-export const listNotes = () => request('');
-export const readNote = (name) => request(`/${enc(name)}`).then((d) => d.content);
-export const createNote = (name, content = '') => request('', { method: 'POST', body: { name, content } });
-export const saveNote = (name, content) => request(`/${enc(name)}`, { method: 'PUT', body: { content } });
-export const renameNote = (name, newName) => request(`/${enc(name)}`, { method: 'PATCH', body: { new_name: newName } });
-export const deleteNote = (name) => request(`/${enc(name)}`, { method: 'DELETE' });
-
-export const notifyNotesChanged = () => window.dispatchEvent(new Event(NOTES_CHANGED));
-export const displayName = (name) => name.replace(/\.md$/i, '');
-
-/** Liste des notes, rechargée à chaque création, renommage ou suppression. */
-export function useNotes() {
-  const [state, setState] = useState({ notes: null, error: null });
-  const reload = useCallback(() => {
-    listNotes().then((notes) => setState({ notes, error: null })).catch((error) => setState((s) => ({ ...s, error })));
-  }, []);
-  useEffect(() => {
-    reload();
-    window.addEventListener(NOTES_CHANGED, reload);
-    return () => window.removeEventListener(NOTES_CHANGED, reload);
-  }, [reload]);
-  return { ...state, reload };
-}
-
-/** createFile(name) crée la note (avec un titre) puis l'ouvre. Renvoie un message d'erreur, sinon rien. */
+/** create(path) crée la note à ce chemin (avec un titre) puis l'ouvre. Renvoie un message d'erreur, sinon rien. */
 export function useCreateNote() {
   const navigate = useNavigate();
-  return async (name) => {
-    try { await createNote(name, `# ${displayName(name)}\n\n`); } catch (e) { return e.message; }
-    notifyNotesChanged();
-    navigate(`/notes/${enc(name)}`);
+  return async (path) => {
+    try { await notesApi.create(path, 'file', noteTemplate(path)); } catch (e) { return e.message; }
+    notesApi.notify();
+    navigate(noteUrl(path));
   };
 }

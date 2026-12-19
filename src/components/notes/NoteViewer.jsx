@@ -2,6 +2,12 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkDirective from 'remark-directive';
 import { components as base } from '../assistant/Markdown';
+import Chart from './blocks/Chart';
+import Biblio, { CiteRef } from './blocks/Biblio';
+import Toc from './blocks/Toc';
+import TableSchema from './blocks/TableSchema';
+import { DocContext, analyseDoc, slug, plainInline } from '../../lib/noteDoc';
+import { Children, useContext, useMemo } from 'react';
 
 const COLORS = ['gray', 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink'];
 const ALERT = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*\n?/i;
@@ -32,6 +38,7 @@ function remarkNotes() {
       if (c.type === 'textDirective') {
         if (COLORS.includes(c.name) && c.children.length) c.data = { hName: 'span', hProperties: { className: ['c', `c-${c.name}`] } };
         else if (c.name === 'mark' && c.children.length) c.data = { hName: 'mark' };
+        else if (c.name === 'cite' && c.children.length) { c.data = { hName: 'cite-ref', hProperties: { refid: textOf(c).trim() } }; c.children = []; }
         else {
           const back = c.children.length
             ? [{ type: 'text', value: `:${c.name}[` }, ...c.children, { type: 'text', value: ']' }]
@@ -43,6 +50,12 @@ function remarkNotes() {
       } else if (c.type === 'leafDirective' || c.type === 'containerDirective') {
         if (c.name === 'video' && c.attributes?.src) {
           c.data = { hName: 'video-embed', hProperties: { src: c.attributes.src, title: textOf(c) } };
+          c.children = [];
+        } else if (c.name === 'toc') {
+          c.data = { hName: 'note-toc', hProperties: { depth: c.attributes?.depth ?? '' } };
+          c.children = [];
+        } else if (c.name === 'table-schema') {
+          c.data = { hName: 'table-schema', hProperties: { db: c.attributes?.db ?? '', table: c.attributes?.table ?? '', limit: c.attributes?.rows ?? '' } };
           c.children = [];
         } else {
           kids[i] = { type: 'paragraph', children: [{ type: 'text', value: `${c.type === 'leafDirective' ? '::' : ':::'}${c.name}` }] };
@@ -101,8 +114,22 @@ function VideoEmbed({ src, title }) {
   );
 }
 
+const reactText = (children) => Children.toArray(children).map((c) => (typeof c === 'string' || typeof c === 'number' ? c : c?.props?.children ? reactText(c.props.children) : '')).join('');
+const heading = (Tag) => function Heading({ node, children, ...rest }) { return <Tag id={slug(plainInline(reactText(children)))} {...rest}>{children}</Tag>; };
+
 const components = {
   ...base,
+  h1: heading('h1'), h2: heading('h2'), h3: heading('h3'), h4: heading('h4'),
+  code(props) {
+    const lang = /language-([\w-]+)/.exec(props.className ?? '')?.[1]?.toLowerCase();
+    const text = String(props.children).replace(/\n$/, '');
+    if (lang === 'chart') return <Chart source={text} />;
+    if (lang === 'biblio' || lang === 'bibliographie') return <Biblio source={text} />;
+    return base.code(props);
+  },
+  'note-toc': ({ depth }) => <Toc depth={depth} />,
+  'table-schema': ({ db, table, limit }) => <TableSchema db={db} table={table} limit={limit} />,
+  'cite-ref': ({ refid }) => <CiteRef refid={refid} />,
   div: ({ node, className, children, ...rest }) => (/\bcallout\b/.test(className ?? '')
     ? <Callout className={className}>{children}</Callout>
     : <div className={className} {...rest}>{children}</div>),
@@ -111,10 +138,13 @@ const components = {
 
 /** Affichage d'une note : markdown + encadrés, couleurs, surlignage et vidéos. */
 export default function NoteViewer({ children }) {
+  const outer = useContext(DocContext); // dans l'éditeur Notion, le document entier est fourni par NoteEditor
+  const own = useMemo(() => (outer ? null : analyseDoc(children ?? '')), [outer, children]);
   if (!children?.trim()) return <p className="muted">Cette note est vide.</p>;
-  return (
+  const body = (
     <div className="md note-md">
       <ReactMarkdown remarkPlugins={[remarkGfm, remarkDirective, remarkNotes]} components={components}>{children}</ReactMarkdown>
     </div>
   );
+  return outer ? body : <DocContext.Provider value={own}>{body}</DocContext.Provider>;
 }

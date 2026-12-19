@@ -23,8 +23,7 @@ export default function App() {
                     <Route path="data" element={<EmptyState icon="database" title="Choisissez une base" text="Sélectionnez une base de données dans le panneau de gauche pour voir ses tables." />} />
                     <Route path="data/:db" element={<DatabasePage />} />
                     <Route path="data/:db/:table" element={<TablePage />} />
-                    <Route path="sql" element={<SqlPage />} />
-                    <Route path="sql/:file" element={<SqlPage />} />
+                    <Route path="sql/*" element={<SqlPage />} />
                     <Route path="terminal" element={<TerminalPage />} />
                     <Route path="scholar" element={<ScholarHomePage />} />
                     <Route path="scholar/results" element={<ScholarResultsPage />} />
@@ -33,7 +32,7 @@ export default function App() {
                     <Route path="assistant" element={<AssistantPage />} />
                     <Route path="assistant/:id" element={<AssistantPage />} />
                     <Route path="notes" element={<NotesPage />} />
-                    <Route path="notes/:name" element={<NotesPage />} />
+                    <Route path="notes/*" element={<NotesPage />} />
                     <Route path="*" element={<EmptyState icon="compass" title="Page introuvable" text="Cette adresse ne correspond à aucune page de Ratven." />} />
                 </Route>
             </Routes>

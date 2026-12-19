@@ -1,6 +1,7 @@
 // Balises proposées par le menu « / » de l'éditeur de notes.
 // text : texte inséré · cursor : position du curseur dans text · select : longueur sélectionnée à partir du curseur
 // inline : utilisable en milieu de ligne (sinon uniquement en début de ligne) · gap : exige une ligne vide avant
+const at = (text, needle) => ({ text, cursor: text.indexOf(needle), select: needle.length }); // curseur sur « needle »
 const wrap = (pre, ph, post = '') => ({ text: pre + ph + post, cursor: pre.length, select: ph.length });
 
 const LANGS = [['sql', 'SQL'], ['python', 'Python'], ['javascript', 'JavaScript'], ['typescript', 'TypeScript'], ['java', 'Java'],
@@ -21,8 +22,8 @@ export const BLOCKS = [
   { id: 'todo', group: 'Listes', label: 'Liste de tâches', description: '- [ ] tâche', icon: 'check2-square', keywords: 'todo cases cocher', text: '- [ ] ' },
 
   { id: 'quote', group: 'Blocs', label: 'Citation', description: '> texte', icon: 'quote', text: '> ' },
-  { id: 'divider', group: 'Blocs', label: 'Séparateur', description: 'Ligne horizontale', icon: 'dash-lg', keywords: 'ligne separation hr', gap: true, text: '---\n\n' },
-  { id: 'table', group: 'Blocs', label: 'Tableau', description: '2 colonnes', icon: 'table', gap: true, text: '| Colonne 1 | Colonne 2 |\n|---|---|\n| Cellule | Cellule |\n', cursor: 2, select: 9 },
+  { id: 'divider', group: 'Blocs', label: 'Séparateur', description: 'Ligne horizontale', icon: 'dash-lg', keywords: 'ligne separation hr', gap: true, after: 'block', text: '---' },
+  { id: 'table', group: 'Blocs', label: 'Tableau', description: '2 colonnes', icon: 'table', gap: true, text: '| Colonne 1 | Colonne 2 |\n|---|---|\n| Cellule | Cellule |', cursor: 2, select: 9 },
 
   { id: 'bold', group: 'Mise en forme', inline: true, label: 'Gras', description: '**texte**', icon: 'type-bold', keywords: 'bold', ...wrap('**', 'texte', '**') },
   { id: 'italic', group: 'Mise en forme', inline: true, label: 'Italique', description: '*texte*', icon: 'type-italic', keywords: 'italic', ...wrap('*', 'texte', '*') },
@@ -47,6 +48,18 @@ export const BLOCKS = [
     text: `\`\`\`${id}\n\n\`\`\``, cursor: id.length + 4,
   })),
 
-  { id: 'video', group: 'Médias', label: 'Vidéo', description: 'YouTube, Vimeo ou fichier .mp4', icon: 'play-btn', keywords: 'video youtube vimeo mp4', gap: true, ...wrap('::video{src="', 'URL', '"}\n\n') },
+  { id: 'toc', group: 'Données', label: 'Table des matières', description: 'Liste cliquable des titres', icon: 'list-nested', keywords: 'sommaire plan toc', gap: true, text: '::toc' },
+  { id: 'table-schema', group: 'Données', label: 'Schéma de table', description: 'Colonnes + 5 premières lignes', icon: 'table', keywords: 'table base donnees sql colonnes apercu schema', gap: true, ...wrap('::table-schema{db="', 'base', '" table="table"}') },
+  { id: 'chart-bar', group: 'Données', label: 'Graphique · Barres', description: 'Comparer des valeurs', icon: 'bar-chart-line', keywords: 'graphique chart histogramme', gap: true, ...at('```chart\ntype: bar\ntitle: Titre du graphique\nJanvier, 12\nFévrier, 19\nMars, 7\n```', 'Titre du graphique') },
+  { id: 'chart-line', group: 'Données', label: 'Graphique · Courbe', description: 'Évolution dans le temps', icon: 'graph-up', keywords: 'graphique chart ligne evolution', gap: true, ...at('```chart\ntype: line\ntitle: Titre du graphique\nseries: 2024, 2025\nJanvier, 12, 15\nFévrier, 19, 17\nMars, 7, 21\n```', 'Titre du graphique') },
+  { id: 'chart-area', group: 'Données', label: 'Graphique · Aires', description: 'Courbe remplie, empilable', icon: 'graph-up-arrow', keywords: 'graphique chart aire', gap: true, ...at('```chart\ntype: area\ntitle: Titre du graphique\nJanvier, 12\nFévrier, 19\nMars, 7\n```', 'Titre du graphique') },
+  { id: 'chart-pie', group: 'Données', label: 'Graphique · Camembert', description: 'Répartition en parts', icon: 'pie-chart', keywords: 'graphique chart pie repartition', gap: true, ...at('```chart\ntype: pie\ntitle: Titre du graphique\nFrance, 55\nBelgique, 25\nSuisse, 20\n```', 'Titre du graphique') },
+  { id: 'chart-donut', group: 'Données', label: 'Graphique · Anneau', description: 'Camembert avec total au centre', icon: 'pie-chart-fill', keywords: 'graphique chart donut anneau', gap: true, ...at('```chart\ntype: donut\ntitle: Titre du graphique\nactif, 120\ninactif, 45\nen attente, 15\n```', 'Titre du graphique') },
+  { id: 'chart-scatter', group: 'Données', label: 'Graphique · Nuage de points', description: 'Relation entre deux mesures', icon: 'distribute-horizontal', keywords: 'graphique chart scatter correlation', gap: true, ...at('```chart\ntype: scatter\ntitle: Titre du graphique\nx: Âge\ny: Total\n23, 120, Camille\n31, 210, Lucas\n45, 180, Emma\n```', 'Titre du graphique') },
+  { id: 'chart-heatmap', group: 'Données', label: 'Graphique · Heatmap', description: 'Grille colorée selon la valeur', icon: 'grid-3x3-gap-fill', keywords: 'graphique chart heatmap carte chaleur matrice', gap: true, ...at('```chart\ntype: heatmap\ntitle: Titre du graphique\n, Lun, Mar, Mer\nMatin, 3, 8, 5\nSoir, 9, 2, 7\n```', 'Titre du graphique') },
+  { id: 'biblio', group: 'Données', label: 'Bibliographie', description: 'Liste de références numérotée', icon: 'journal-bookmark', keywords: 'references sources citations livres articles', gap: true, ...at('```biblio\n[vaswani2017] Vaswani, A. et al. (2017). Attention is all you need. NeurIPS. https://arxiv.org/abs/1706.03762\n```', 'vaswani2017') },
+  { id: 'cite', group: 'Données', inline: true, label: 'Citation [n]', description: ':cite[clé]', icon: 'quote', keywords: 'reference renvoi bibliographie', ...wrap(':cite[', 'clé', ']') },
+
+  { id: 'video', group: 'Médias', label: 'Vidéo', description: 'YouTube, Vimeo ou fichier .mp4', icon: 'play-btn', keywords: 'video youtube vimeo mp4', gap: true, ...wrap('::video{src="', 'URL', '"}') },
   { id: 'image', group: 'Médias', inline: true, label: 'Image', description: '![description](adresse)', icon: 'image', keywords: 'photo', ...wrap('![description](', 'URL', ')') },
 ];

@@ -10,7 +10,9 @@ import './styles/layout.css';
 import './styles/data.css';
 import './styles/scholar.css';
 import './styles/assistant.css';
-import './styles/notes.css'
+import './styles/notes.css';
+import './styles/files.css';
+import './styles/noteblocks.css';
 import App from './App.jsx';
 
 createRoot(document.getElementById('root')).render(<App />);

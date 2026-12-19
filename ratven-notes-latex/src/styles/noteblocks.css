@@ -1,0 +1,91 @@
+/* Blocs de notes : schéma de table, graphiques, table des matières, bibliographie */
+.blk-card { margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-elev); overflow: hidden; }
+.blk-error { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-color: color-mix(in srgb, var(--danger) 45%, transparent); background: color-mix(in srgb, var(--danger) 9%, transparent); color: var(--text); font-size: .92em; }
+.blk-error i { color: var(--danger); margin-top: 3px; }
+
+/* ---- Schéma de table ---- */
+.ts-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; border-bottom: 1px solid var(--line); }
+.ts-head > i { color: var(--violet-hi); }
+.ts-name { font-family: var(--mono); font-size: .92em; font-weight: 500; }
+.ts-db { color: var(--text-dim); }
+.ts-badge { padding: 1px 8px; border-radius: 999px; background: var(--violet-bg); color: var(--violet-hi); font-size: 12px; }
+.ts-btn { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--text-dim); cursor: pointer; text-decoration: none !important; }
+.ts-btn:hover { background: var(--bg-hover); color: var(--text); }
+.ts-body { padding: 4px 14px 14px; }
+.ts-h { margin: 14px 0 6px !important; font-size: 11px !important; letter-spacing: .06em; text-transform: uppercase; color: var(--text-faint); font-weight: 600; }
+.ts-body .md-table { margin: 0; background: var(--bg); }
+.ts-body th, .ts-body td { padding: 6px 12px; white-space: nowrap; }
+.ts-type { font-family: var(--mono); font-size: .9em; color: var(--violet-hi); }
+.ts-null { color: var(--text-faint); font-size: .85em; }
+.ts-key { display: inline-flex; align-items: center; gap: 5px; padding: 1px 7px; border-radius: 6px; font-size: 11px; font-family: var(--mono); background: var(--violet-bg); color: var(--violet-hi); }
+.ts-PRI { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.ts-err { display: flex; gap: 8px; align-items: center; margin: 10px 0 !important; color: var(--danger); }
+
+/* ---- Graphiques ---- */
+.ch {
+  --surface-1: var(--bg-elev);
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+  --series-5: #e24d8b; --series-6: #0aac23; --series-7: #9887ef; --series-8: #eb6263;
+  margin: 1em 0; padding: 14px 16px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-1);
+}
+[data-theme='light'] .ch {
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
+  --series-5: #ee7fac; --series-6: #008a17; --series-7: #6a4ce2; --series-8: #ec4647;
+}
+.ch-title { margin: 0 0 8px; font-weight: 600; font-size: .98em; color: var(--text); }
+.ch-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ch-svg-pie { max-width: 240px; flex: none; }
+.ch-grid { stroke: var(--line); stroke-width: 1; }
+.ch-base { stroke: var(--line-strong); stroke-width: 1; }
+.ch-tick { font-size: 11px; fill: var(--text-dim); font-family: var(--font); }
+.ch-axis-title { font-size: 11px; fill: var(--text-faint); font-family: var(--font); }
+.ch-line { stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ch-mark { transition: opacity .12s, filter .12s; }
+.ch-svg:has(.ch-mark:hover) .ch-mark:not(:hover) { opacity: .55; }
+.ch-mark:hover { filter: brightness(1.12); }
+.ch-pct { font-size: 12px; font-weight: 600; fill: #fff; pointer-events: none; font-family: var(--font); }
+.ch-center { font-size: 22px; font-weight: 600; fill: var(--text); font-family: var(--font); }
+.ch-cellv { font-size: 11px; pointer-events: none; font-family: var(--font); }
+.ch-cell rect:hover { stroke: var(--text); stroke-width: 1.5; }
+.ch-pt circle:first-child { transition: r .1s; }
+.ch-pie { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; justify-content: center; }
+.ch-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 0 !important; padding: 0 !important; list-style: none; font-size: 12px; color: var(--text-dim); }
+.ch-legend li { display: flex; align-items: center; gap: 7px; margin: 0 !important; }
+.ch-legend-col { flex-direction: column; flex-wrap: nowrap; gap: 6px; min-width: 160px; font-size: 13px; }
+.ch-legend-col .ch-lv { margin-left: auto; padding-left: 14px; color: var(--text); font-variant-numeric: tabular-nums; }
+.ch-sw { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.ch-scale { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--text-dim); }
+.ch-scale i { flex: 1; max-width: 220px; height: 8px; border-radius: 4px; }
+.ch-data { margin-top: 10px; font-size: 12px; }
+.ch-data summary { cursor: pointer; color: var(--text-faint); width: fit-content; }
+.ch-data summary:hover { color: var(--text-dim); }
+.ch-data .md-table { margin: 8px 0 4px; }
+
+/* ---- Table des matières ---- */
+.toc, .bib { padding: 12px 16px; }
+.toc-title, .bib-title { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 600; font-size: .95em; }
+.toc-title i, .bib-title i { color: var(--violet-hi); }
+.toc-list { margin: 0 !important; padding: 0 !important; list-style: none; display: grid; gap: 1px; }
+.toc-list li { margin: 0 !important; }
+.toc-list a { display: block; padding: 3px 8px; border-radius: 6px; color: var(--text-dim); text-decoration: none; }
+.toc-list a:hover { background: var(--bg-hover); color: var(--violet-hi); }
+.toc-l1 a { color: var(--text); font-weight: 500; }
+.toc-empty { margin: 0 !important; font-size: .9em; }
+
+/* ---- Bibliographie ---- */
+.bib-list { margin: 0 !important; padding: 0 !important; list-style: none; display: grid; gap: 8px; }
+.bib-list li { display: flex; gap: 10px; margin: 0 !important; padding-left: 0; font-size: .92em; line-height: 1.55; scroll-margin-top: 16px; }
+.bib-list li::marker { content: ''; }
+.bib-n { flex: none; min-width: 2.2em; color: var(--violet-hi); font-variant-numeric: tabular-nums; }
+.bib-text { overflow-wrap: anywhere; }
+.cite { padding: 0 1px; font-size: .85em; vertical-align: super; line-height: 0; text-decoration: none !important; font-weight: 500; }
+.cite-missing { color: var(--warn); cursor: help; }
+
+/* ---- LaTeX (KaTeX) ---- */
+.tex { padding: 14px 16px; text-align: center; overflow-x: auto; font-size: 1.1em; }
+.tex .katex-display { margin: 0; }
+.tex-load code { color: var(--text-faint); font-size: .85em; }
+.tex-empty { color: var(--text-faint); font-size: .9em; }
+.tex-inline .katex { font-size: 1.05em; }
+.tex-bad { color: var(--danger); }
+.md .katex { color: var(--text); }

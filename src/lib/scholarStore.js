@@ -68,11 +68,13 @@ const setLast = (path) => { if (state.last !== path) update({ last: path }); };
 
 /** Pour le lien du menu : mémorise la page Scholar courante et renvoie où aller. */
 export function useScholarEntryPath() {
+
     const { pathname, search } = useLocation();
     const last = useSyncExternalStore(subscribe, () => state.last);
     const inScholar = pathname.startsWith('/scholar');
     useEffect(() => { if (inScholar) setLast(pathname + search); }, [inScholar, pathname, search]);
-    return inScholar ? '/scholar' : last ?? '/scholar';
+    console.log(inScholar ? (pathname + search) : (last ?? '/scholar'))
+    return inScholar ? (pathname + search) : (last ?? '/scholar');
 }
 
 /* ---------- recherche avec cache ---------- */

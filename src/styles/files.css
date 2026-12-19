@@ -1,0 +1,21 @@
+/* Arbre de fichiers et dossiers (notes, fichiers SQL) */
+.ft-search { margin: 0 0 8px; }
+.ft-tree { display: grid; align-content: start; min-height: 60px; border-radius: 8px; padding-bottom: 24px; }
+.ft-row { position: relative; }
+.ft-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; height: 30px; padding-right: 6px; border: 0; background: none; color: inherit; text-align: left; font: inherit; overflow: hidden; cursor: pointer; }
+.ft-main i { flex: none; }
+.ft-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ft-chev { font-size: 10px; color: var(--text-faint); transition: transform .18s ease; }
+.ft-chev.on { transform: rotate(90deg); }
+.ft-sel:not(.active) { background: var(--bg-hover); }
+.ft-actions { display: none; flex: none; align-items: center; padding-right: 2px; }
+.ft-actions .btn-icon { width: 24px; height: 24px; font-size: 13px; }
+.ft-row:hover .ft-actions, .ft-row:focus-within .ft-actions { display: flex; }
+.ft-row:hover .ft-main, .ft-row:focus-within .ft-main { padding-right: 0; }
+.ft-edit { padding: 2px 4px; display: grid; gap: 2px; }
+.ft-edit .input { height: 28px; }
+.ft-err { color: var(--danger); font-size: 12px; }
+.ft-empty { height: 24px; display: flex; align-items: center; font-size: 12px; color: var(--text-faint); font-style: italic; }
+.ft-drop { background: var(--violet-bg); outline: 1px dashed var(--violet-hi); outline-offset: -1px; }
+.ft-drop-root { outline: 1px dashed var(--violet-hi); outline-offset: 2px; background: var(--violet-bg); }
+.ft-rootzone { margin-top: 8px; padding: 10px; border: 1px dashed var(--line-strong); border-radius: 8px; text-align: center; font-size: 12px; color: var(--text-faint); }

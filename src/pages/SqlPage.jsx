@@ -1,100 +1,106 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 import SqlEditorForm from '../components/sql/SqlEditorForm';
 import DataTable from '../components/data/DataTable';
 import EmptyState from '../components/ui/EmptyState';
-import useFetch from '../hooks/useFetch';
-import { useRef } from 'react';
-import { COLUMNS, CONNECTORS, ROWS, SQL_FILES } from '../mock';
+import { CONNECTORS } from '../mock';           // remplace par ta vraie liste de connecteurs
+import { API } from '../lib/fileTree';
+import { sqlApi } from '../lib/sqlFiles';
 
-import CreateSqlFileModal from '../components/sql/CreateSqlFileModal';
-import useCreateSqlFile from '../hooks/useCreateSqlFile';
-
-const DEFAULT_SQL = "SELECT *\nFROM clients\nWHERE statut = 'actif'\nLIMIT 100;";
-
-const API = 'http://127.0.0.1:8000';
-const fileUrl = (f) => `${API}/sql-files/${encodeURIComponent(f)}`;
+const DEFAULT_SQL = "SELECT *\nFROM clients\nLIMIT 100;";
+const baseName = (p) => p.slice(p.lastIndexOf('/') + 1);
 
 export default function SqlPage() {
-    const { file } = useParams();
-    const [sql, setSql] = useState('');
-    const [saved, setSaved] = useState('');
-    const [results, setResults] = useState(null);
-    const [tab, setTab] = useState(0);
-    const [connectorId, setConnectorId] = useState(CONNECTORS[0].id); // ← ton connecteur actif
+  const file = useParams()['*'] || null;        // chemin complet, ex. « Rapports/top_clients.sql »
+  const [sql, setSql] = useState(DEFAULT_SQL);
+  const [saved, setSaved] = useState(DEFAULT_SQL);   // dernier contenu enregistré
+  const [loading, setLoading] = useState(!!file);
+  const [error, setError] = useState(null);
+  const [connectorId, setConnectorId] = useState(CONNECTORS[0]?.id);
+  const [result, setResult] = useState(null);
+  const [running, setRunning] = useState(false);
+  const current = useRef({ file, sql, saved });
+  current.current = { file, sql, saved };
 
-    const { data, error: loadError } = useFetch(file ? fileUrl(file) : null);
-    const { execute: put, loading: saving } = useFetch(null, { method: 'PUT' });
-    const { execute: run, loading: running, error: runError } = useFetch(`${API}/sql/execute`, { method: 'POST' });
+  // Chargement du fichier à chaque changement de chemin
+  useEffect(() => {
+    setResult(null);
+    setError(null);
+    if (!file) { setSql(DEFAULT_SQL); setSaved(DEFAULT_SQL); setLoading(false); return; }
+    let cancelled = false;
+    setLoading(true);
+    sqlApi.read(file)
+      .then((text) => { if (!cancelled) { setSql(text); setSaved(text); } })
+      .catch((e) => { if (!cancelled) setError(e.message); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [file]);
 
-    const [saveAs, setSaveAs] = useState(false);
-    const createFile = useCreateSqlFile();
+  const save = async () => {
+    const { file: f, sql: text } = current.current;
+    if (!f) return;
+    try { await sqlApi.save(f, text); setSaved(text); setError(null); }
+    catch (e) { setError(e.message); }
+  };
 
-    const ready = !file || data?.name === file; // évite d'afficher l'ancien fichier pendant le chargement
-    useEffect(() => {
-        if (!file) { setSql(''); setSaved(''); }
-        else if (data?.name === file) { setSql(data.content); setSaved(data.content); }
-        setResults(null); setTab(0);
-    }, [file, data]);
+  // Ctrl+S enregistre
+  useEffect(() => {
+    const onKey = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []); // eslint-disable-line
 
-    const dirty = !!file && ready && sql !== saved;
-    const save = async () => {
-        const content = sql;
-        const { error } = await put({ url: fileUrl(file), body: { content } });
-        if (!error) setSaved(content);
-    };
+  // Enregistre les modifications en attente quand on change de fichier ou quitte la page
+  useEffect(() => () => {
+    const { file: f, sql: text, saved: s } = current.current;
+    if (f && text !== s) sqlApi.save(f, text).catch(() => {});
+  }, [file]);
 
-    // Enregistrement automatique 800 ms après la dernière frappe
-    useEffect(() => {
-        if (!dirty) return;
-        const t = setTimeout(save, 800);
-        return () => clearTimeout(t);
-    }, [sql, saved, file]); // eslint-disable-line react-hooks/exhaustive-deps
+  // À adapter à ton endpoint d'exécution (celui de routers/sql_exec.py)
+  const run = async () => {
+    setRunning(true);
+    setError(null);
+    try {
+      await save();
+      const t0 = performance.now();
+      const res = await fetch(`${API}/sql/execute`, {          // ← ton URL réelle
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ connector_id: connectorId, query: sql }),
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || `HTTP ${res.status}`);
+      const data = await res.json();                           // attendu : { columns: [...], rows: [...] }
+      setResult({ columns: data.columns, rows: data.rows, ms: Math.round(performance.now() - t0) });
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setRunning(false);
+    }
+  };
 
-    // Au changement de fichier ou à la sortie de la page : on enregistre ce qui est en attente
-    const draft = useRef({ sql, saved });
-    draft.current = { sql, saved };
-    useEffect(() => () => {
-        const { sql: s, saved: v } = draft.current;
-        if (file && s !== v) put({ url: fileUrl(file), body: { content: s } });
-    }, [file]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (file && error && loading === false && sql === DEFAULT_SQL && saved === DEFAULT_SQL) {
+    return <EmptyState icon="file-earmark-x" title="Fichier introuvable" text={error} />;
+  }
+  if (loading) return <p className="muted" style={{ padding: 24 }}>Chargement…</p>;
 
-    const execute = async () => {
-        const { data: out } = await run({ body: { sql, connector_id: connectorId } }); // texte de l'éditeur
-        if (out) { setResults(out.results); setTab(0); }
-    };
+  const dirty = sql !== saved;
+  const title = file ? `${baseName(file)}${dirty ? ' •' : ''}` : 'Nouvelle requête';
 
-    if (file && loadError) return <EmptyState icon="file-earmark-x" title="Fichier introuvable" text={loadError.message} />;
-    const current = results?.[tab];
-
-    return (
-        <div className="page-fill">
-            <SqlEditorForm title={file ?? 'Nouvelle requête'} dirty={dirty} saving={saving}
-                value={sql} onChange={setSql} onSave={file ? save : undefined}
-                connectors={CONNECTORS} connectorId={connectorId} onConnectorChange={setConnectorId}
-                running={running} onSubmit={execute} onSaveAs={!file ? () => setSaveAs(true) : undefined} />
-
-            <div className="sql-result">
-                {runError && <EmptyState icon="exclamation-triangle" title="Exécution impossible" text={runError.message} />}
-                {results?.length > 1 && (
-                    <div className="segmented" role="tablist" style={{ width: 'fit-content', marginBottom: 12 }}>
-                        {results.map((r, i) => (
-                            <button key={i} role="tab" aria-selected={i === tab} onClick={() => setTab(i)}>Requête {i + 1}{r.error ? ' (erreur)' : ''}</button>
-                        ))}
-                    </div>
-                )}
-                {current?.error && <EmptyState icon="exclamation-triangle" title="Erreur SQL" text={current.error} />}
-                {current?.columns && (
-                    <DataTable key={tab} columns={current.columns} rows={current.rows}
-                        toolbarExtra={<span className="sql-status">{current.truncated && 'Limité à 1000 lignes · '}{current.ms} ms</span>} />
-                )}
-                {current && !current.columns && !current.error && (
-                    <EmptyState icon="check-circle" title="Instruction exécutée" text={`${current.rowcount} ligne(s) affectée(s) · ${current.ms} ms`} />
-                )}
-                {!results && !runError && <EmptyState icon="play-circle" title="Aucun résultat" text="Exécutez la requête (Ctrl + Entrée) pour afficher ses résultats ici." />}
-              </div>
-              <CreateSqlFileModal open={saveAs} onClose={() => setSaveAs(false)} title="Enregistrer la requête" submitLabel="Enregistrer"
-                  onCreate={(name) => createFile(name, sql)} />
-        </div>
-    );
+  return (
+    <div className="page-fill">
+      <SqlEditorForm title={title} value={sql} onChange={setSql}
+        connectors={CONNECTORS} connectorId={connectorId} onConnectorChange={setConnectorId}
+        running={running} onSubmit={run} />
+      <div className="sql-result">
+        {error ? (
+          <EmptyState icon="exclamation-triangle" title="Erreur" text={error} />
+        ) : result ? (
+          <DataTable columns={result.columns} rows={result.rows}
+            toolbarExtra={<span className="sql-status"><i className="bi bi-check-circle" style={{ color: 'var(--ok)' }} />Exécutée en {result.ms} ms</span>} />
+        ) : (
+          <EmptyState icon="play-circle" title="Aucun résultat" text="Exécutez la requête (Ctrl + Entrée) pour afficher ses résultats ici." />
+        )}
+      </div>
+    </div>
+  );
 }
