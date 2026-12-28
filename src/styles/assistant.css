@@ -194,4 +194,5 @@
 .conv-row.active .conv-actions { background: linear-gradient(to right, transparent, var(--violet-bg) 18px); }
 .conv-actions .btn-icon { width: 24px; height: 24px; font-size: 13px; }
 .conv-row:hover .conv-actions, .conv-row:focus-within .conv-actions { opacity: 1; pointer-events: auto; }
+.conv-group { margin-top: 15px; margin-bottom: 10px; }
 @media (hover: none) { .conv-actions { opacity: 1; pointer-events: auto; background: none; position: static; padding-left: 0; } }

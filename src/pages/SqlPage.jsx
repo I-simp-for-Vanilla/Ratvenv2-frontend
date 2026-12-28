@@ -66,10 +66,11 @@ export default function SqlPage() {
       const res = await fetch(`${API}/sql/execute`, {          // ← ton URL réelle
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ connector_id: connectorId, query: sql }),
+        body: JSON.stringify({ connector_id: connectorId, sql }),
       });
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || `HTTP ${res.status}`);
       const data = await res.json();                           // attendu : { columns: [...], rows: [...] }
+      console.log(`data : ${JSON.stringify(data)}`)
       setResult({ columns: data.columns, rows: data.rows, ms: Math.round(performance.now() - t0) });
     } catch (e) {
       setError(e.message);
@@ -85,6 +86,8 @@ export default function SqlPage() {
 
   const dirty = sql !== saved;
   const title = file ? `${baseName(file)}${dirty ? ' •' : ''}` : 'Nouvelle requête';
+
+  console.log(result)
 
   return (
     <div className="page-fill">

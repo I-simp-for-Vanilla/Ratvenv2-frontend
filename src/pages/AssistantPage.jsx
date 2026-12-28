@@ -7,6 +7,7 @@ import { SKILLS, SUGGESTIONS, askAssistant, loadSources } from '../lib/assistant
 
 import { useNavigate, useParams } from 'react-router';
 import { addMessages, createConversation, newId, patchMessage, useConversation } from '../lib/conversationStore';
+import useFetch from '../hooks/useFetch';
 
 const DESIGNS = [{ id: 'jarvis', label: 'Jarvis' }, { id: 'sobre', label: 'Sobre' }];
 const STATUS = { idle: 'En ligne', thinking: 'Analyse en cours…', streaming: 'Réponse en cours…' };
@@ -28,6 +29,9 @@ export default function AssistantPage() {
     const root = useRef(null);
     const composer = useRef(null);
     const abort = useRef(null);
+    const fetched_data = useFetch(`http://127.0.0.1:8000/assistant/skill`)
+    const SKILLS = fetched_data?.data
+    console.log(SKILLS)
 
     useEffect(() => { loadSources().then(setSources); }, []);
     useEffect(() => {
@@ -44,7 +48,7 @@ export default function AssistantPage() {
     const pickDesign = (id) => { setDesign(id); try { localStorage.setItem('ratven-ai-design', id); } catch {} };
     const toggleFullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : root.current?.requestFullscreen?.());
 
-    const send = async ({ text, skill, sources: used }) => {
+    const send = async ({ text, skills: usedSkills, sources: used }) => {
         const ctrl = new AbortController();
         // historique des échanges terminés de cette conversation (vide pour une nouvelle)
         const history = (conv?.messages ?? [])
@@ -59,10 +63,11 @@ export default function AssistantPage() {
         }
         streamConv.current = convId;
         const botId = newId();
-        addMessages(convId, [{ id: newId(), role: 'user', text, skill, sources: used }, { id: botId, role: 'assistant', text: '', pending: true }]);
+        addMessages(convId, [{ id: newId(), role: 'user', text, skills: usedSkills, sources: used }, { id: botId, role: 'assistant', text: '', pending: true }]);
         setStatus('thinking');
         try {
-            for await (const chunk of askAssistant({ messages: [...history, { role: 'user', content: text }], skill, sources: used, signal: ctrl.signal })) {
+            const history = messages.filter((m) => !m.pending && m.text).map((m) => ({ role: m.role, content: m.text }));
+            for await (const chunk of askAssistant({ history, text, skills: usedSkills, sources: used, signal: ctrl.signal })) {
                 setStatus('streaming');
                 patchMessage(convId, botId, (m) => ({ text: m.text + chunk }));
             }

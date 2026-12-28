@@ -3,12 +3,13 @@ import Markdown, { CopyButton } from './Markdown';
 import Orb from './Orb';
 
 function UserMessage({ m }) {
+    const skills = m.skills ?? (m.skill ? [m.skill] : []); // anciennes conversations : un seul skill
     return (
         <div className="ai-msg user">
             <div className="ai-bubble">
-                {(m.skill || m.sources.length > 0) && (
+                {(skills.length > 0 || m.sources.length > 0) && (
                     <div className="ai-chips used">
-                        {m.skill && <span className="ai-chip skill">/{m.skill.id}</span>}
+                        {skills.map((s) => <span key={s.id} className="ai-chip skill">/{s.id}</span>)}
                         {m.sources.map((s) => <span key={s.id} className="ai-chip src"><i className={`bi bi-${s.type === 'table' ? 'table' : 'file-earmark-text'}`} />{s.label}</span>)}
                     </div>
                 )}

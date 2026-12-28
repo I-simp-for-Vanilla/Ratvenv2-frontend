@@ -66,37 +66,46 @@ ORDER BY total DESC;
 const API = 'http://127.0.0.1:8000';
 
 /** messages : [{ role: 'user' | 'assistant', content }] — historique + nouvelle question. */
-export async function* askAssistant({ messages, skill, sources, signal }) {
-    const res = await fetch(`${API}/assistant/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages, skill: skill?.id ?? null, sources: sources.map((s) => s.id) }),
-        signal,
-    });
-    if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
 
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = '';
-    try {
-        while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            buffer += decoder.decode(value, { stream: true });
-            let nl;
-            while ((nl = buffer.indexOf('\n')) >= 0) { // une ligne JSON par morceau
-                const raw = buffer.slice(0, nl).trim();
-                buffer = buffer.slice(nl + 1);
-                if (!raw) continue;
-                const msg = JSON.parse(raw);
-                if (msg.error) throw new Error(msg.error);
-                if (msg.delta) yield msg.delta;
-            }
-        }
-    } catch (e) {
-        if (e.name === 'AbortError') return; // arrêt demandé par l'utilisateur : pas une erreur
-        throw e;
-    } finally {
-        reader.cancel().catch(() => {});
+export async function* askAssistant({ history = [], text, skills = [], sources = [], signal }) {
+  const res = await fetch(`${API}/assistant/chat`, {   // ← ton endpoint
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    signal,
+    body: JSON.stringify({
+      messages: [...history, { role: 'user', content: text }],
+      skill: skills.map((s) => s.id),      // ["create-doc", "test-skills"]
+      sources: sources.map((s) => s.id),   // ["table:ecole.client", "file:nettoyage.sql"]
+    }),
+  });
+  if (!res.ok) throw new Error(`Erreur ${res.status}`);
+
+  // Lecture en flux : chaque morceau de texte reçu est transmis à l'interface
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+
+    const lines = buffer.split('\n');
+    buffer = lines.pop();                       // dernière ligne peut être incomplète : on la garde pour le tour suivant
+
+    for (const raw of lines) {
+      const line = raw.replace(/^data:\s*/, '').trim();   // accepte aussi le format SSE (« data: {...} »)
+      if (!line || line === '[DONE]') continue;
+      try {
+        const { delta } = JSON.parse(line);
+        if (delta) yield delta;
+      } catch { /* ligne non JSON : ignorée */ }
     }
+  }
+
+  // Dernière ligne si le flux ne finit pas par un saut de ligne
+  const last = buffer.replace(/^data:\s*/, '').trim();
+  if (last && last !== '[DONE]') {
+    try { const { delta } = JSON.parse(last); if (delta) yield delta; } catch {}
+  }
 }

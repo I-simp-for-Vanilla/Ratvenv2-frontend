@@ -7,11 +7,11 @@ const srcIcon = (s) => (s.type === 'table' ? 'table' : 'file-earmark-text');
 
 /**
  * Zone de saisie : « / » ouvre les skills, « @ » les sources. Les choix deviennent des pastilles.
- * onSend({ text, skill, sources }) ; ref.fill({ text, skill }) pré-remplit (suggestions).
+ * onSend({ text, skills, sources }) ; ref.fill({ text, skill }) pré-remplit (suggestions).
  */
 const Composer = forwardRef(function Composer({ skills, sources, busy, onSend, onStop }, ref) {
     const [text, setText] = useState('');
-    const [skill, setSkill] = useState(null);
+    const [chosen, setChosen] = useState([]); // skills choisis
     const [picked, setPicked] = useState([]);
     const [caret, setCaret] = useState(0);
     const [active, setActive] = useState(0);
@@ -23,7 +23,7 @@ const Composer = forwardRef(function Composer({ skills, sources, busy, onSend, o
         fill: ({ text: t = '', skill: id = null }) => {
             nextCaret.current = t.length;
             setText(t);
-            setSkill(skills.find((s) => s.id === id) ?? null);
+            setChosen(skills.filter((s) => s.id === id));
         },
     }));
 
@@ -32,11 +32,15 @@ const Composer = forwardRef(function Composer({ skills, sources, busy, onSend, o
 
     const items = useMemo(() => {
         if (!trig) return [];
-        if (trig.char === '/') return skills.filter((s) => norm(`${s.id} ${s.label}`).includes(trig.query)).map((s) => ({ ...s, group: 'Skills' }));
+        if (trig.char === '/') {
+            return skills
+            .filter((s) => !chosen.some((c) => c.id === s.id) && norm(`${s.id} ${s.label}`).includes(trig.query))
+            .map((s) => ({ ...s, group: 'Skills' }));
+        }
         return sources
             .filter((s) => !picked.some((p) => p.id === s.id) && norm(s.label).includes(trig.query))
             .map((s) => ({ ...s, group: s.type === 'table' ? 'Tables SQL' : 'Fichiers', icon: srcIcon(s), description: s.meta }));
-    }, [trig?.char, trig?.query, skills, sources, picked]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [trig?.char, trig?.query, skills, sources, picked, chosen]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => { setActive(0); setDismissed(false); }, [raw?.[2], raw?.[3]]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => {
@@ -55,7 +59,7 @@ const Composer = forwardRef(function Composer({ skills, sources, busy, onSend, o
         if (!item || !trig) return;
         nextCaret.current = trig.start;
         setText(text.slice(0, trig.start) + text.slice(caret)); // retire « /xx » ou « @xx » du texte
-        trig.char === '/' ? setSkill(item) : setPicked((p) => [...p, item]);
+        trig.char === '/' ? setChosen((c) => [...c, item]) : setPicked((p) => [...p, item]);
     };
 
     const insert = (char) => { // boutons « / » et « @ » (utiles sans clavier)
@@ -68,8 +72,8 @@ const Composer = forwardRef(function Composer({ skills, sources, busy, onSend, o
     const submit = () => {
         const t = text.trim();
         if (!t || busy) return;
-        onSend({ text: t, skill, sources: picked });
-        setText(''); setSkill(null);
+        onSend({ text: t, skills: chosen, sources: picked });
+        setText(''); setChosen([]);
     };
 
     const onKeyDown = (e) => {
@@ -82,7 +86,7 @@ const Composer = forwardRef(function Composer({ skills, sources, busy, onSend, o
             if (e.key === 'Escape') { e.preventDefault(); return setDismissed(true); }
         }
         if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); }
-        else if (e.key === 'Backspace' && !text) (picked.length ? setPicked((p) => p.slice(0, -1)) : setSkill(null));
+        else if (e.key === 'Backspace' && !text) (picked.length ? setPicked((p) => p.slice(0, -1)) : setChosen((c) => c.slice(0, -1)));
     };
 
     return (
@@ -93,12 +97,12 @@ const Composer = forwardRef(function Composer({ skills, sources, busy, onSend, o
                         empty={trig.char === '/' ? 'Aucun skill ne correspond.' : 'Aucune source ne correspond.'} />
                 )}
                 <div className="ai-box">
-                    {(skill || picked.length > 0) && (
+                    {(chosen.length > 0 || picked.length > 0) && (
                         <div className="ai-chips">
-                            {skill && (
-                                <span className="ai-chip skill"><i className={`bi bi-${skill.icon}`} aria-hidden="true" />/{skill.id}
-                                    <button type="button" aria-label="Retirer le skill" onClick={() => setSkill(null)}><i className="bi bi-x" /></button></span>
-                            )}
+                            {chosen.map((sk) => (
+                                <span key={sk.id} className="ai-chip skill"><i className={`bi bi-${sk.icon}`} aria-hidden="true" />/{sk.id}
+                                    <button type="button" aria-label={`Retirer le skill ${sk.id}`} onClick={() => setChosen((c) => c.filter((x) => x.id !== sk.id))}><i className="bi bi-x" /></button></span>
+                            ))}
                             {picked.map((s) => (
                                 <span key={s.id} className="ai-chip src"><i className={`bi bi-${srcIcon(s)}`} aria-hidden="true" />{s.label}
                                     <button type="button" aria-label={`Retirer ${s.label}`} onClick={() => setPicked((p) => p.filter((x) => x.id !== s.id))}><i className="bi bi-x" /></button></span>
