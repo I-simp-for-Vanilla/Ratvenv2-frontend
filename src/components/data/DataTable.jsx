@@ -10,7 +10,6 @@ const IDX_W = 56;
  * Pagination, recherche globale, tri, filtres par colonne et colonnes redimensionnables (tout en local).
  */
 export default function DataTable({ columns, rows, pageSizes = [25, 50, 100], initialPageSize = 25, toolbarExtra }) {
-    console.log(rows)
     const [query, setQuery] = useState('');
     const [sort, setSort] = useState(null);
     const [filters, setFilters] = useState({});

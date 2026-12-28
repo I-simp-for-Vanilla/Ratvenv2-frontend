@@ -17,15 +17,17 @@ export default function SqlPage() {
   const [loading, setLoading] = useState(!!file);
   const [error, setError] = useState(null);
   const [connectorId, setConnectorId] = useState(CONNECTORS[0]?.id);
-  const [result, setResult] = useState(null);
+  const [results, setResults] = useState(null);
   const [running, setRunning] = useState(false);
+  const [tab, setTab] = useState(0);
   const current = useRef({ file, sql, saved });
   current.current = { file, sql, saved };
 
   // Chargement du fichier à chaque changement de chemin
   useEffect(() => {
-    setResult(null);
+    setResults(null);
     setError(null);
+    setTab(0);
     if (!file) { setSql(DEFAULT_SQL); setSaved(DEFAULT_SQL); setLoading(false); return; }
     let cancelled = false;
     setLoading(true);
@@ -70,8 +72,7 @@ export default function SqlPage() {
       });
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || `HTTP ${res.status}`);
       const data = await res.json();                           // attendu : { columns: [...], rows: [...] }
-      console.log(`data : ${JSON.stringify(data)}`)
-      setResult({ columns: data.columns, rows: data.rows, ms: Math.round(performance.now() - t0) });
+      setResults(data.results);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -87,23 +88,50 @@ export default function SqlPage() {
   const dirty = sql !== saved;
   const title = file ? `${baseName(file)}${dirty ? ' •' : ''}` : 'Nouvelle requête';
 
-  console.log(result)
-
+  const currentTab = results?.[tab];
   return (
-    <div className="page-fill">
-      <SqlEditorForm title={title} value={sql} onChange={setSql}
-        connectors={CONNECTORS} connectorId={connectorId} onConnectorChange={setConnectorId}
-        running={running} onSubmit={run} />
-      <div className="sql-result">
-        {error ? (
-          <EmptyState icon="exclamation-triangle" title="Erreur" text={error} />
-        ) : result ? (
-          <DataTable columns={result.columns} rows={result.rows}
-            toolbarExtra={<span className="sql-status"><i className="bi bi-check-circle" style={{ color: 'var(--ok)' }} />Exécutée en {result.ms} ms</span>} />
-        ) : (
-          <EmptyState icon="play-circle" title="Aucun résultat" text="Exécutez la requête (Ctrl + Entrée) pour afficher ses résultats ici." />
-        )}
+      <div className="page-fill">
+        <SqlEditorForm title={title} value={sql} onChange={setSql}
+          connectors={CONNECTORS} connectorId={connectorId} onConnectorChange={setConnectorId}
+          running={running} onSubmit={run} />
+  
+        <div className="sql-result">
+          {error && <EmptyState icon="exclamation-triangle" title="Exécution impossible" text={error.message} />}
+          {results?.length > 1 && (
+            <div className="segmented" role="tablist" style={{ width: 'fit-content', marginBottom: 12 }}>
+              {results.map((r, i) => (
+                <button key={i} role="tab" aria-selected={i === tab} onClick={() => setTab(i)}>Requête {i + 1}{r.error ? ' (erreur)' : ''}</button>
+              ))}
+            </div>
+          )}
+          {currentTab?.error && <EmptyState icon="exclamation-triangle" title="Erreur SQL" text={currentTab.error} />}
+          {currentTab?.columns && (
+            <DataTable key={tab} columns={currentTab.columns} rows={currentTab.rows}
+              toolbarExtra={<span className="sql-status">{currentTab.truncated && 'Limité à 1000 lignes · '}{currentTab.ms} ms</span>} />
+          )}
+          {currentTab && !currentTab.columns && !currentTab.error && (
+            <EmptyState icon="check-circle" title="Instruction exécutée" text={`${currentTab.rowcount} ligne(s) affectée(s) · ${currentTab.ms} ms`} />
+          )}
+          {!results && !error && <EmptyState icon="play-circle" title="Aucun résultat" text="Exécutez la requête (Ctrl + Entrée) pour afficher ses résultats ici." />}
+        </div>
       </div>
-    </div>
-  );
+    );
 }
+
+// return (
+//   <div className="page-fill">
+//     <SqlEditorForm title={title} value={sql} onChange={setSql}
+//       connectors={CONNECTORS} connectorId={connectorId} onConnectorChange={setConnectorId}
+//       running={running} onSubmit={run} />
+//     <div className="sql-result">
+//       {error ? (
+//         <EmptyState icon="exclamation-triangle" title="Erreur" text={error} />
+//       ) : result ? (
+//         <DataTable columns={result.columns} rows={result.rows}
+//           toolbarExtra={<span className="sql-status"><i className="bi bi-check-circle" style={{ color: 'var(--ok)' }} />Exécutée en {result.ms} ms</span>} />
+//       ) : (
+//         <EmptyState icon="play-circle" title="Aucun résultat" text="Exécutez la requête (Ctrl + Entrée) pour afficher ses résultats ici." />
+//       )}
+//     </div>
+//   </div>
+// );

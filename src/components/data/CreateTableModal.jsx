@@ -22,7 +22,6 @@ const initial = () => ({
  */
 export default function CreateTableModal({ open, onClose, onSubmit }) {
     const { db } = useParams();
-    console.log(db)
     const [v, setV] = useState(initial);
     const [errors, setErrors] = useState({ table: '', columns: {} });
     const [focusId, setFocusId] = useState(null);

@@ -8,7 +8,6 @@ export default function TablePage() {
     const { db, table } = useParams();
     const fetched_data = useFetch(`http://127.0.0.1:8000/databases/${db}/tables/${table}`)
     const table_data = fetched_data?.data?.result
-    console.log(table_data)
     return (
         <div className="page-fill">
             <PageHeader icon="table" title={table}

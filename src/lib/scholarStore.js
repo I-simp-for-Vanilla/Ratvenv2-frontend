@@ -73,7 +73,6 @@ export function useScholarEntryPath() {
     const last = useSyncExternalStore(subscribe, () => state.last);
     const inScholar = pathname.startsWith('/scholar');
     useEffect(() => { if (inScholar) setLast(pathname + search); }, [inScholar, pathname, search]);
-    console.log(inScholar ? (pathname + search) : (last ?? '/scholar'))
     return inScholar ? (pathname + search) : (last ?? '/scholar');
 }
 

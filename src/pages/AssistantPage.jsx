@@ -31,7 +31,6 @@ export default function AssistantPage() {
     const abort = useRef(null);
     const fetched_data = useFetch(`http://127.0.0.1:8000/assistant/skill`)
     const SKILLS = fetched_data?.data
-    console.log(SKILLS)
 
     useEffect(() => { loadSources().then(setSources); }, []);
     useEffect(() => {
