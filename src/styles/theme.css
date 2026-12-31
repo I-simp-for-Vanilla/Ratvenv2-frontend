@@ -111,6 +111,12 @@ body.is-resizing-y { cursor: row-resize; user-select: none; }
 .stat { padding: 14px 16px; }
 .stat-label { display: flex; align-items: center; gap: 8px; color: var(--text-faint); font-size: 12.5px; }
 .stat-value { margin-top: 4px; font-size: 18px; font-weight: 500; }
+.usage-bar { height: 10px; margin: 14px 0 10px; border-radius: 5px; overflow: hidden; background: var(--line-strong); }
+.usage-bar > div { height: 100%; background: var(--violet); transition: width .3s ease; }
+.usage-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; color: var(--text-dim); }
+.usage-legend b { color: var(--text); font-size: 16px; font-weight: 500; }
+.usage-legend span::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--line-strong); }
+.usage-legend .used::before { background: var(--violet); }
 .list-table { width: 100%; border-collapse: collapse; }
 .list-table th { text-align: left; font-weight: 500; font-size: 12.5px; color: var(--text-faint); padding: 10px 16px; border-bottom: 1px solid var(--line); }
 .list-table td { padding: 10px 16px; border-bottom: 1px solid var(--line); }

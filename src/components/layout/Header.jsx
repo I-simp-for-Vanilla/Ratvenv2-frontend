@@ -6,6 +6,7 @@ import IconButton from '../ui/IconButton';
 import SearchBar from '../ui/SearchBar';
 import ConnectorMenu from './ConnectorMenu';
 import NotificationMenu from './NotificationMenu';
+import ProfileMenu from './ProfileMenu';
 
 import logo from '../../assets/logo.png'
 
@@ -24,9 +25,7 @@ export default function Header() {
                 <NotificationMenu />
                 <IconButton icon={theme === 'dark' ? 'sun' : 'moon-stars'} label={theme === 'dark' ? 'Thème clair' : 'Thème sombre'} onClick={toggle} />
                 <IconButton icon="chat-left-text" label={chatOpen ? 'Masquer l’assistant' : 'Afficher l’assistant'} active={chatOpen} onClick={() => setChatOpen((v) => !v)} />
-                <Link to="/auth" className="btn-icon" aria-label="Connexion / inscription" title="Connexion / inscription">
-                    <span className="avatar"><i className="bi bi-person" aria-hidden="true" /></span>
-                </Link>
+                <ProfileMenu />
             </div>
         </header>
     );

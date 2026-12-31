@@ -12,6 +12,7 @@ import ScholarArticlePage from './pages/ScholarArticlePage';
 import DashboardPage from './pages/DashboardPage';
 import AssistantPage from './pages/AssistantPage';
 import NotesPage from './pages/NotesPage'
+import InfosPage from './pages/InfosPage';
 
 export default function App() {
     return (
@@ -33,6 +34,7 @@ export default function App() {
                     <Route path="assistant/:id" element={<AssistantPage />} />
                     <Route path="notes" element={<NotesPage />} />
                     <Route path="notes/*" element={<NotesPage />} />
+                    <Route path="infos" element={<InfosPage />} />
                     <Route path="*" element={<EmptyState icon="compass" title="Page introuvable" text="Cette adresse ne correspond à aucune page de Ratven." />} />
                 </Route>
             </Routes>
