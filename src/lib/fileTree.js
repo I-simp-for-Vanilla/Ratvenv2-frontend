@@ -19,7 +19,7 @@ async function request(url, { method = 'GET', body } = {}) {
   if (!res.ok) {
     let message = `HTTP ${res.status}`;
     try { const d = (await res.json()).detail; if (typeof d === 'string') message = d; } catch {}
-    throw new Error(message);
+    throw Object.assign(new Error(message), { status: res.status });
   }
   return res.status === 204 ? null : res.json();
 }

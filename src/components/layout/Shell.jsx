@@ -8,6 +8,7 @@ import ChatPanel from './ChatPanel';
 import TerminalDock from './TerminalDock';
 import ConversationList from './ConversationList';
 import NoteList from './NoteList';
+import ArticleKeeper from '../scholar/ArticleKeeper';
 
 function ShellInner() {
     const { navOpen, subOpen, setSubOpen, chatOpen, dockOpen, dockH } = useLayout();
@@ -27,7 +28,7 @@ function ShellInner() {
                         <i className="bi bi-chevron-right" />
                     </button>
                 )}
-                <main className="main"><Outlet /></main>
+                <main className="main"><Outlet /><ArticleKeeper /></main>
                 <ChatPanel />
             </div>
             {hasDock && <TerminalDock />}

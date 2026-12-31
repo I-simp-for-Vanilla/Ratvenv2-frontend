@@ -8,6 +8,7 @@ import { SKILLS, SUGGESTIONS, askAssistant, loadSources } from '../lib/assistant
 import { useNavigate, useParams } from 'react-router';
 import { addMessages, createConversation, newId, patchMessage, useConversation } from '../lib/conversationStore';
 import useFetch from '../hooks/useFetch';
+import { useScrollMemory } from '../lib/scrollMemory';
 
 const DESIGNS = [{ id: 'jarvis', label: 'Jarvis' }, { id: 'sobre', label: 'Sobre' }];
 const STATUS = { idle: 'En ligne', thinking: 'Analyse en cours…', streaming: 'Réponse en cours…' };
@@ -28,6 +29,7 @@ export default function AssistantPage() {
     const [isFs, setIsFs] = useState(false);
     const root = useRef(null);
     const composer = useRef(null);
+    const scroller = useScrollMemory(id ? `/assistant/${id}` : null, { toEnd: true });
     const abort = useRef(null);
     const fetched_data = useFetch(`http://127.0.0.1:8000/assistant/skill`)
     const SKILLS = fetched_data?.data
@@ -94,7 +96,7 @@ export default function AssistantPage() {
                 <IconButton icon={isFs ? 'fullscreen-exit' : 'arrows-fullscreen'} label={isFs ? 'Quitter le plein écran' : 'Plein écran'} onClick={toggleFullscreen} />
             </header>
 
-            <div className="ai-scroll">
+            <div ref={scroller} className="ai-scroll">
                 <div className="ai-stage">
                     {empty ? (
                         <>
@@ -105,7 +107,7 @@ export default function AssistantPage() {
                             </div>
                             <PromptSuggestions items={SUGGESTIONS} onPick={(s) => composer.current?.fill({ text: s.prompt, skill: s.skill })} />
                         </>
-                    ) : <MessageList messages={messages} variant={design} />}
+                    ) : <MessageList key={id} messages={messages} variant={design} />}
                 </div>
             </div>
 

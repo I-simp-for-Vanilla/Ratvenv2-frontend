@@ -6,7 +6,9 @@ import EntryModal from '../components/files/EntryModal';
 import ExportMenu from '../components/notes/ExportMenu';
 import EmptyState from '../components/ui/EmptyState';
 import Button from '../components/ui/Button';
-import { displayName, readNote, saveNote, useCreateNote, useNotes } from '../lib/notes';
+import { displayName, readNote, saveNote, noteUrl, useCreateNote, useNotes } from '../lib/notes';
+import { forgetVisit } from '../lib/lastVisited';
+import { useScrollMemory } from '../lib/scrollMemory';
 
 // notion : document rendu, édité bloc par bloc · split : markdown à gauche, aperçu à droite · source : markdown seul · read : lecture seule
 const MODES = [{ id: 'notion', label: 'Notion' }, { id: 'split', label: 'Scinder' }, { id: 'source', label: 'Source' }, { id: 'read', label: 'Lecture' }];
@@ -14,6 +16,11 @@ const MODES = [{ id: 'notion', label: 'Notion' }, { id: 'split', label: 'Scinder
 function Preview({ text }) {
   const deferred = useDeferredValue(text); // l'aperçu ne ralentit pas la frappe
   return <div className="pv"><NoteViewer>{deferred}</NoteViewer></div>;
+}
+
+/** Zone défilante d'une note, qui retrouve sa position de lecture (une par note et par affichage). */
+function NoteScroll({ id, children }) {
+  return <div ref={useScrollMemory(id)} className="nt-scroll">{children}</div>;
 }
 
 export default function NotesPage() {
@@ -36,7 +43,7 @@ export default function NotesPage() {
     let cancelled = false;
     setError(null);
     readNote(name).then((text) => { if (!cancelled) setDoc({ name, text, saved: text }); })
-      .catch((e) => { if (!cancelled) setError(e.message); });
+      .catch((e) => { if (cancelled) return; setError(e.message); if (e.status === 404) forgetVisit(noteUrl(name)); });
     return () => { cancelled = true; };
   }, [name]);
 
@@ -75,10 +82,11 @@ export default function NotesPage() {
   }
   if (error && !ready) return <EmptyState icon="file-earmark-x" title="Note introuvable" text={error} />;
 
-  const source = <div className="nt-scroll"><SourceEditor value={doc.text} onChange={onText} onSave={save} /></div>;
-  const preview = <div className="nt-scroll"><Preview text={doc.text} /></div>;
+  const scrollId = (part) => `${noteUrl(name)}#${mode}${part}`;
+  const source = <NoteScroll key={scrollId('-source')} id={scrollId('-source')}><SourceEditor value={doc.text} onChange={onText} onSave={save} /></NoteScroll>;
+  const preview = <NoteScroll key={scrollId('-preview')} id={scrollId('-preview')}><Preview text={doc.text} /></NoteScroll>;
   const body = {
-    notion: <div className="nt-scroll"><NoteEditor key={doc.name} value={doc.text} onChange={onText} onSave={save} autoFocus={doc.text.trim().split('\n').length <= 1} /></div>,
+    notion: <NoteScroll key={scrollId('')} id={scrollId('')}><NoteEditor key={doc.name} value={doc.text} onChange={onText} onSave={save} autoFocus={doc.text.trim().split('\n').length <= 1} /></NoteScroll>,
     split: <div className="nt-split">{source}{preview}</div>,
     source,
     read: preview,

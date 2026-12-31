@@ -5,7 +5,8 @@ import DataTable from '../components/data/DataTable';
 import EmptyState from '../components/ui/EmptyState';
 import { CONNECTORS } from '../mock';           // remplace par ta vraie liste de connecteurs
 import { API } from '../lib/fileTree';
-import { sqlApi } from '../lib/sqlFiles';
+import { sqlApi, sqlUrl } from '../lib/sqlFiles';
+import { forgetVisit } from '../lib/lastVisited';
 
 const DEFAULT_SQL = "SELECT *\nFROM clients\nLIMIT 100;";
 const baseName = (p) => p.slice(p.lastIndexOf('/') + 1);
@@ -33,7 +34,7 @@ export default function SqlPage() {
     setLoading(true);
     sqlApi.read(file)
       .then((text) => { if (!cancelled) { setSql(text); setSaved(text); } })
-      .catch((e) => { if (!cancelled) setError(e.message); })
+      .catch((e) => { if (cancelled) return; setError(e.message); if (e.status === 404) forgetVisit(sqlUrl(file)); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [file]);

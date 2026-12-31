@@ -35,7 +35,13 @@ function AssistantMessage({ m, variant }) {
 
 export function MessageList({ messages, variant }) {
     const end = useRef(null);
-    useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [messages]);
+    const shown = useRef(messages);
+    // Nouveau message ou suite de la réponse : on descend. À l'ouverture, c'est useScrollMemory (AssistantPage) qui place la conversation.
+    useEffect(() => {
+        if (shown.current === messages) return;
+        shown.current = messages;
+        end.current?.scrollIntoView({ block: 'end' });
+    }, [messages]);
     return (
         <div className="ai-messages" aria-live="polite">
             {messages.map((m) => (m.role === 'user' ? <UserMessage key={m.id} m={m} /> : <AssistantMessage key={m.id} m={m} variant={variant} />))}

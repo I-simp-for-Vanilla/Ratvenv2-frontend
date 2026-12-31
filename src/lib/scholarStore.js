@@ -1,19 +1,17 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { useLocation } from 'react-router';
 import { extractInfo, extractResults, toSearchParams } from './scholar';
 
 /**
  * Mémoire de la section Scholar (persistée dans localStorage) :
  *  - cache     : résultats déjà récupérés, par URL d'API (30 max, périmés après 24 h)
  *  - history   : recherches récentes (30 max)
- *  - last      : dernière page Scholar visitée (pour y revenir depuis le menu)
  */
 const STORAGE_KEY = 'ratven-scholar-v1';
 const MAX_CACHE = 30;
 const MAX_HISTORY = 30;
 const TTL = 24 * 60 * 60 * 1000;
 
-const EMPTY = { cache: {}, history: [], last: null };
+const EMPTY = { cache: {}, history: [] };
 const load = () => {
     try {
         const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -62,19 +60,6 @@ export function addHistory(q, filters) {
 export const removeHistory = (key) => update({ history: state.history.filter((h) => h.key !== key) });
 export const clearHistory = () => update({ history: [] });
 export const useScholarHistory = () => useSyncExternalStore(subscribe, () => state.history);
-
-/* ---------- retour dans la section ---------- */
-const setLast = (path) => { if (state.last !== path) update({ last: path }); };
-
-/** Pour le lien du menu : mémorise la page Scholar courante et renvoie où aller. */
-export function useScholarEntryPath() {
-
-    const { pathname, search } = useLocation();
-    const last = useSyncExternalStore(subscribe, () => state.last);
-    const inScholar = pathname.startsWith('/scholar');
-    useEffect(() => { if (inScholar) setLast(pathname + search); }, [inScholar, pathname, search]);
-    return inScholar ? (pathname + search) : (last ?? '/scholar');
-}
 
 /* ---------- recherche avec cache ---------- */
 /**

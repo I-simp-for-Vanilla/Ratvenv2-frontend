@@ -4,6 +4,8 @@ import SidePanel from './SidePanel';
 import IconButton from '../ui/IconButton';
 import ConfirmModal from '../ui/ConfirmModal';
 import { deleteConversation, renameConversation, useConversations } from '../../lib/conversationStore';
+import { forgetVisit } from '../../lib/lastVisited';
+import { forgetScroll } from '../../lib/scrollMemory';
 
 const DAY = 86400000;
 const GROUPS = ['Aujourd’hui', 'Hier', '7 derniers jours', 'Plus ancien'];
@@ -74,7 +76,7 @@ export default function ConversationList() {
           ))}
           <ConfirmModal open={!!toDelete} title="Supprimer la conversation" confirmLabel="Supprimer"
               text={`« ${toDelete?.title} » sera supprimée définitivement.`} onClose={() => setToDelete(null)}
-              onConfirm={() => { deleteConversation(toDelete.id); if (toDelete.id === id) navigate('/assistant'); setToDelete(null); }} />
+              onConfirm={() => { deleteConversation(toDelete.id); forgetVisit(`/assistant/${toDelete.id}`); forgetScroll(`/assistant/${toDelete.id}`); if (toDelete.id === id) navigate('/assistant'); setToDelete(null); }} />
         </SidePanel>
     );
 }
