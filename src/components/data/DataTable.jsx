@@ -1,21 +1,35 @@
 import { useEffect, useMemo, useState } from 'react';
 import ColumnFilter from './ColumnFilter';
+import { fitColumns, tableFonts } from '../../lib/columnWidths';
 
 const isNum = (t) => /int|decimal|float|double|numeric/i.test(t);
 const str = (v) => (v == null ? 'NULL' : String(v));
 const IDX_W = 56;
 
 /**
- * columns : [{ key, label, type, width? }]   rows : objets indexés par key.
+ * columns : [{ key, label, type }]   rows : objets indexés par key.
+ * Largeur des colonnes ajustée au contenu (500 px max au-delà de 3 colonnes) ; le `width` estimé par l'API est ignoré.
  * Pagination, recherche globale, tri, filtres par colonne et colonnes redimensionnables (tout en local).
  */
 export default function DataTable({ columns, rows, pageSizes = [25, 50, 100], initialPageSize = 25, toolbarExtra }) {
     const [query, setQuery] = useState('');
     const [sort, setSort] = useState(null);
     const [filters, setFilters] = useState({});
-    const [widths, setWidths] = useState(() => Object.fromEntries(columns.map((c) => [c.key, c.width ?? 180])));
+    const [resized, setResized] = useState({});     // largeurs choisies à la souris, prioritaires
+    const [fontsReady, setFontsReady] = useState(false);
     const [page, setPage] = useState(0);
     const [size, setSize] = useState(initialPageSize);
+
+    // Les mesures ne sont justes qu'une fois les polices chargées : on recalcule alors.
+    useEffect(() => {
+        let cancelled = false;
+        const { text, head, num, type } = tableFonts();
+        Promise.all([text, head, num, type].map((f) => document.fonts.load(f)))
+            .catch(() => {}).then(() => { if (!cancelled) setFontsReady(true); });
+        return () => { cancelled = true; };
+    }, []);
+    const fitted = useMemo(() => fitColumns(columns, rows, isNum), [columns, rows, fontsReady]);
+    const widthOf = (c) => resized[c.key] ?? fitted[c.key];
 
     // Valeurs distinctes (seulement si <= 20) pour le filtre façon Excel
     const options = useMemo(() => Object.fromEntries(columns.map((c) => {
@@ -51,11 +65,11 @@ export default function DataTable({ columns, rows, pageSizes = [25, 50, 100], in
 
     const cycleSort = (key) => setSort((s) => (!s || s.key !== key ? { key, dir: 'asc' } : s.dir === 'asc' ? { key, dir: 'desc' } : null));
 
-    const startResize = (e, key) => {
+    const startResize = (e, c) => {
         e.preventDefault(); e.stopPropagation();
-        const x0 = e.clientX, w0 = widths[key];
+        const x0 = e.clientX, w0 = widthOf(c);
         document.body.classList.add('is-resizing');
-        const move = (ev) => setWidths((w) => ({ ...w, [key]: Math.max(80, w0 + ev.clientX - x0) }));
+        const move = (ev) => setResized((w) => ({ ...w, [c.key]: Math.max(80, w0 + ev.clientX - x0) }));
         const up = () => {
             document.body.classList.remove('is-resizing');
             window.removeEventListener('pointermove', move);
@@ -65,7 +79,7 @@ export default function DataTable({ columns, rows, pageSizes = [25, 50, 100], in
         window.addEventListener('pointerup', up);
     };
 
-    const totalW = IDX_W + columns.reduce((s, c) => s + (widths[c.key] ?? 180), 0);
+    const totalW = IDX_W + columns.reduce((s, c) => s + widthOf(c), 0);
 
     return (
         <div className="dt">
@@ -83,7 +97,7 @@ export default function DataTable({ columns, rows, pageSizes = [25, 50, 100], in
                 <table className="dt-table" style={{ width: totalW }}>
                     <colgroup>
                         <col style={{ width: IDX_W }} />
-                        {columns.map((c) => <col key={c.key} style={{ width: widths[c.key] }} />)}
+                        {columns.map((c) => <col key={c.key} style={{ width: widthOf(c) }} />)}
                     </colgroup>
                     <thead>
                         <tr>
@@ -99,8 +113,8 @@ export default function DataTable({ columns, rows, pageSizes = [25, 50, 100], in
                                         <ColumnFilter label={c.label} options={options[c.key]} value={filters[c.key]}
                                             onChange={(v) => setFilters((f) => { const n = { ...f }; v ? (n[c.key] = v) : delete n[c.key]; return n; })} />
                                         <span className="dt-resizer" role="separator" aria-orientation="vertical" aria-label={`Redimensionner ${c.label}`}
-                                            onPointerDown={(e) => startResize(e, c.key)}
-                                            onDoubleClick={() => setWidths((w) => ({ ...w, [c.key]: c.width ?? 180 }))} />
+                                            onPointerDown={(e) => startResize(e, c)}
+                                            onDoubleClick={() => setResized(({ [c.key]: _, ...rest }) => rest)} />
                                     </div>
                                 </th>
                             ))}
