@@ -10,14 +10,24 @@ import Dropdown, { MenuItem, MenuSeparator } from '../components/ui/Dropdown';
 import CreateTableModal from '../components/data/CreateTableModal';
 import { DATABASES } from '../mock';
 import useFetch from '../hooks/useFetch';
+import useDatabases, { notifyDatabasesChanged } from '../hooks/useDatabases';
 
 export default function DatabasePage() {
     const { db } = useParams();
-    const databases = useFetch("http://127.0.0.1:8000/databases/")
+    const databases = useDatabases()
     const info = databases?.data?.result?.find((d) => d.name === db);
     const [creating, setCreating] = useState(false);
     const [toDelete, setToDelete] = useState(null);
-    const { execute: request } = useFetch(null, { method: 'DELETE' })
+    const [deleteError, setDeleteError] = useState('');
+    const { execute: request, loading: deleting } = useFetch(null, { method: 'DELETE', onSuccess: notifyDatabasesChanged })
+
+    const closeDelete = () => { if (deleting) return; setToDelete(null); setDeleteError(''); };
+    const confirmDelete = async () => {
+        setDeleteError('');
+        const { error } = await request({ url: `http://127.0.0.1:8000/databases/${db}/tables/${toDelete.name}` });
+        if (error) setDeleteError(`Suppression impossible : ${error.status ? error.message : 'le backend ne répond pas. Vérifiez qu’il est lancé.'}`);
+        else setToDelete(null);
+    };
 
     if (!info) return <EmptyState icon="database-x" title="Base introuvable" text={`Aucune base nommée « ${db} » sur ce connecteur.`} />;
 
@@ -74,7 +84,7 @@ export default function DatabasePage() {
             <CreateTableModal open={creating} onClose={() => setCreating(false)} onSubmit={(values) => console.log('Créer la table', values)} />
             <ConfirmModal open={!!toDelete} title="Supprimer la table" confirmLabel="Supprimer la table"
                 text={`La table « ${toDelete?.name} » et ses ${toDelete?.rows.toLocaleString('fr-FR')} lignes seront supprimées définitivement.`}
-                onClose={() => setToDelete(null)} onConfirm={() => { console.log('Supprimer', toDelete); request({ url: `http://127.0.0.1:8000/databases/ratven/tables/${toDelete.name}` }); setToDelete(null); }} />
+                error={deleteError} busy={deleting} onClose={closeDelete} onConfirm={confirmDelete} />
         </div>
     );
 }

@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router';
 import SidePanel from './SidePanel';
 import IconButton from '../ui/IconButton';
 import { DATABASES } from '../../mock';
-import useFetch from '../../hooks/useFetch'
+import useDatabases from '../../hooks/useDatabases';
 
 function DbNode({ db, active, activeTable }) {
     const [open, setOpen] = useState(active);
@@ -30,7 +30,7 @@ function DbNode({ db, active, activeTable }) {
 
 export default function DataTree() {
     const { db, table } = useParams();
-    const databases = useFetch("http://127.0.0.1:8000/databases/")
+    const databases = useDatabases()
     return (
         <SidePanel title="Bases de données" actions={<IconButton icon="arrow-clockwise" label="Actualiser" />}>
             {databases?.data?.result?.map((d) => <DbNode key={d.name} db={d} active={d.name === db} activeTable={d.name === db ? table : undefined} />)}

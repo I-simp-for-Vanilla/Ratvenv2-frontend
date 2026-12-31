@@ -4,7 +4,9 @@ import Modal from '../ui/Modal';
 import Button from '../ui/Button';
 import Field from '../ui/Field';
 import IconButton from '../ui/IconButton';
+import Notice from '../ui/Notice';
 import useFetch from '../../hooks/useFetch';
+import { notifyDatabasesChanged } from '../../hooks/useDatabases';
 
 const TYPES = ['INT', 'BIGINT', 'VARCHAR(255)', 'TEXT', 'DECIMAL(10,2)', 'DATETIME', 'BOOLEAN'];
 const IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -25,12 +27,20 @@ export default function CreateTableModal({ open, onClose, onSubmit }) {
     const [v, setV] = useState(initial);
     const [errors, setErrors] = useState({ table: '', columns: {} });
     const [focusId, setFocusId] = useState(null);
+    const [serverError, setServerError] = useState('');
 
-    const { execute: createTable, loading: creating, error: createError } =
+    const { execute: createTable, loading: creating } =
     useFetch(`http://127.0.0.1:8000/databases/${db}/tables`, { method: 'POST' })
 
     const handleCreate = async (values) => {
+        setServerError('');
         const { error } = await createTable({ body: values }) // JSON + Content-Type automatiques
+        if (error) { // la fenêtre reste ouverte et la saisie est conservée
+            setServerError(error.status ? error.message : 'Le backend ne répond pas. Vérifiez qu’il est lancé.');
+            return;
+        }
+        notifyDatabasesChanged();
+        reset();
     }
 
     const setField = (k) => (e) => setV((s) => ({ ...s, [k]: e.target.value }));
@@ -44,10 +54,12 @@ export default function CreateTableModal({ open, onClose, onSubmit }) {
     };
     const removeColumn = (id) => setV((s) => ({ ...s, columns: s.columns.filter((c) => c.id !== id) }));
 
-    const handleClose = () => { setV(initial()); setErrors({ table: '', columns: {} }); onClose?.(); };
+    const reset = () => { setV(initial()); setErrors({ table: '', columns: {} }); setServerError(''); onClose?.(); };
+    const handleClose = () => { if (!creating) reset(); }; // pas de fermeture pendant la création
 
     const submit = (e) => {
         e.preventDefault();
+        if (creating) return;
         const next = { table: '', columns: {} };
         if (!IDENT.test(v.name)) next.table = 'Lettres, chiffres et _ uniquement, sans commencer par un chiffre.';
 
@@ -69,18 +81,18 @@ export default function CreateTableModal({ open, onClose, onSubmit }) {
         });
         handleCreate({
             name: v.name, engine: v.engine, comment: v.comment,
-            columns: v.columns.map(({ name, type, primary, nullable }) => ({ name, type, primary, nullable: primary ? false : nullable })),
-        })
-        handleClose();
+            columns: v.columns.map(({ name, type, primary, nullable }) => ({ name, type, primary_key: primary, nullable: primary ? false : nullable })),
+        });
     };
 
     return (
         <Modal open={open} title="Créer une table" onClose={handleClose} width={640}
             footer={<>
-                <Button variant="ghost" onClick={handleClose}>Annuler</Button>
-                <Button variant="primary" type="submit" form="create-table-form">Créer la table</Button>
+                <Button variant="ghost" onClick={handleClose} disabled={creating}>Annuler</Button>
+                <Button variant="primary" type="submit" form="create-table-form" disabled={creating}>{creating ? 'Création…' : 'Créer la table'}</Button>
             </>}>
             <form id="create-table-form" onSubmit={submit} noValidate style={{ display: 'grid', gap: 16 }}>
+                {serverError && <Notice icon="exclamation-triangle">Création impossible : {serverError}</Notice>}
                 <Field label="Nom de la table" value={v.name} onChange={setField('name')} error={errors.table} placeholder="ex. clients" autoFocus />
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                     <Field as="select" label="Moteur" value={v.engine} onChange={setField('engine')}><option>InnoDB</option><option>MyISAM</option></Field>
