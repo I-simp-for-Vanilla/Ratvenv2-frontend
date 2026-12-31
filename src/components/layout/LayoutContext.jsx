@@ -6,7 +6,7 @@ const Ctx = createContext(null);
 export function LayoutProvider({ children }) {
     const [navOpen, setNavOpen] = useState(true);
     const [subOpen, setSubOpen] = useState(true);
-    const [chatOpen, setChatOpen] = useState(true);
+    const [chatOpen, setChatOpen] = useState(false);
     const [dockOpen, setDockOpen] = useState(true);
     const [dockH, setDockH] = useState(260);
     const value = useMemo(() => ({ navOpen, setNavOpen, subOpen, setSubOpen, chatOpen, setChatOpen, dockOpen, setDockOpen, dockH, setDockH }),
