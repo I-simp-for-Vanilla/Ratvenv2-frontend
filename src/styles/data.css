@@ -47,6 +47,12 @@
 .tok-str { color: #86efac; }
 .tok-num { color: #fbbf24; }
 .tok-com { color: var(--text-faint); font-style: italic; }
+.tok-fn { color: #60a5fa; }
+.tok-bi { color: #5eead4; }
+[data-theme='light'] .md-code .tok-str { color: #15803d; }
+[data-theme='light'] .md-code .tok-num { color: #b45309; }
+[data-theme='light'] .tok-fn { color: #1d4ed8; }
+[data-theme='light'] .tok-bi { color: #0f766e; }
 .code .tok-com { color: #7dd3fc; }
 [data-theme='light'] .code .tok-com { color: #0369a1; }
 .sql-result { flex: 1; min-height: 0; display: flex; flex-direction: column; }

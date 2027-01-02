@@ -5,6 +5,7 @@ import remarkMath from 'remark-math';
 import { MathBlock, MathInline } from '../notes/blocks/Math';
 import LatexBlock from './LatexBlock';
 import { normalizeMath } from '../../lib/normalizeMath';
+import { tokenizePython } from '../../lib/pythonTokens';
 
 /** true pendant que la réponse arrive : une formule encore incomplète s'affiche alors en texte, sans message d'erreur. */
 const StreamingCtx = createContext(false);
@@ -12,7 +13,7 @@ const StreamingCtx = createContext(false);
 const KW = 'SELECT|FROM|WHERE|AND|OR|NOT|NULL|IS|IN|LIKE|BETWEEN|ORDER|BY|GROUP|HAVING|LIMIT|OFFSET|JOIN|LEFT|RIGHT|INNER|OUTER|ON|AS|DISTINCT|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|ALTER|DROP|INDEX|PRIMARY|KEY|DEFAULT|UNION|ALL|COUNT|SUM|AVG|MIN|MAX|CASE|WHEN|THEN|ELSE|END|ASC|DESC|DATABASE|USE|SHOW|DESCRIBE|EXISTS';
 const TOKEN = new RegExp(`(--[^\\n]*)|('(?:[^']|'')*')|(\\b\\d+(?:\\.\\d+)?\\b)|\\b(${KW})\\b`, 'gi');
 
-function highlight(src) {
+function highlightSql(src) {
   const out = []; let last = 0;
   for (const m of src.matchAll(TOKEN)) {
     if (m.index > last) out.push(src.slice(last, m.index));
@@ -21,6 +22,14 @@ function highlight(src) {
   }
   out.push(src.slice(last));
   return out;
+}
+
+const highlightPython = (src) => tokenizePython(src).map(([cls, text], i) => (cls ? <span key={i} className={`tok-${cls}`}>{text}</span> : text));
+
+function highlight(lang, code) {
+  if (/^(sql|mysql)$/i.test(lang)) return highlightSql(code);
+  if (/^(python3?|py)$/i.test(lang)) return highlightPython(code);
+  return code;
 }
 
 export function CopyButton({ text, label = 'Copier', className = 'ai-icon-btn' }) {
@@ -37,7 +46,7 @@ function CodeBlock({ lang, code }) {
   return (
     <div className="md-code">
       <div className="md-code-head"><span>{lang || 'texte'}</span><CopyButton text={code} label="Copier le code" /></div>
-      <pre><code>{/^(sql|mysql)$/i.test(lang) ? highlight(code) : code}</code></pre>
+      <pre><code>{highlight(lang, code)}</code></pre>
     </div>
   );
 }
